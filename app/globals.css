@@ -1,26 +1,285 @@
 @import "tailwindcss";
 
+/* ─────────────────────────────────────────────────────────────
+   TERANGA SPOT — Design tokens
+   Palette: warm white · caramel accent · stone type
+   Philosophy: Apple-like calm, generous space, warm warmth
+───────────────────────────────────────────────────────────── */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Accent — warm caramel, used sparingly */
+  --c-accent:        #B07242;
+  --c-accent-hover:  #C4825A;
+  --c-accent-subtle: #F5ECE3;
+  --c-accent-faint:  #FBF6F1;
+
+  /* Backgrounds — warm white family */
+  --c-bg:            #FAFAF7;   /* page background — warm paper */
+  --c-surface:       #FFFFFF;   /* card & panel surface */
+  --c-surface-raised:#FFFFFF;   /* elevated card */
+  --c-tint:          #F4F1EB;   /* subtle tinted area */
+  --c-tint-2:        #EDE8DE;   /* stronger tint */
+
+  /* Type — warm stone */
+  --c-text:          #1C1714;   /* primary — warm near-black */
+  --c-text-2:        #433D37;   /* secondary */
+  --c-text-3:        #7A6F65;   /* tertiary / metadata */
+  --c-text-4:        #A89E94;   /* placeholder / disabled */
+
+  /* Lines */
+  --c-line:          #EAE4DB;   /* hairline divider */
+  --c-line-2:        #D9D1C5;   /* slightly stronger */
+
+  /* Status */
+  --c-green:         #1A6B3C;
+  --c-green-bg:      #EEF7F2;
+  --c-red:           #9B2335;
+  --c-red-bg:        #FDF1F3;
+
+  /* Stars */
+  --c-star:          #B07242;   /* same as accent, cohesive */
+
+  /* Shadows — warm tinted, not cool gray */
+  --s-xs:  0 1px 3px rgba(28,23,20,.05);
+  --s-sm:  0 2px 10px rgba(28,23,20,.07), 0 1px 3px rgba(28,23,20,.04);
+  --s-md:  0 8px 24px rgba(28,23,20,.09), 0 2px 6px rgba(28,23,20,.05);
+  --s-lg:  0 20px 50px rgba(28,23,20,.11), 0 4px 12px rgba(28,23,20,.06);
+  --s-xl:  0 32px 80px rgba(28,23,20,.14), 0 8px 24px rgba(28,23,20,.08);
+
+  /* Radii */
+  --r-sm:   8px;
+  --r-md:   14px;
+  --r-lg:   20px;
+  --r-xl:   28px;
+  --r-2xl:  36px;
+  --r-pill: 9999px;
+
+  /* Consistent horizontal page padding */
+  --page-x: clamp(1.25rem, 5vw, 5.5rem);
+
+  /* Content max-width */
+  --max-w: 1200px;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
+/* Dark mode — equally warm, not cold */
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --c-accent:        #D4956A;
+    --c-accent-hover:  #E4A880;
+    --c-accent-subtle: #2E1A0C;
+    --c-accent-faint:  #221209;
+
+    --c-bg:            #141210;
+    --c-surface:       #1E1C19;
+    --c-surface-raised:#242220;
+    --c-tint:          #2A2720;
+    --c-tint-2:        #322E26;
+
+    --c-text:          #F5F0E8;
+    --c-text-2:        #C8BFB0;
+    --c-text-3:        #8C8278;
+    --c-text-4:        #5A5248;
+
+    --c-line:          #2A2720;
+    --c-line-2:        #36302A;
+
+    --c-green:         #5BB87C;
+    --c-green-bg:      #0C2018;
+    --c-red:           #E07080;
+    --c-red-bg:        #200C10;
+
+    --c-star:          #D4956A;
+
+    --s-xs:  0 1px 3px rgba(0,0,0,.20);
+    --s-sm:  0 2px 10px rgba(0,0,0,.30);
+    --s-md:  0 8px 24px rgba(0,0,0,.38);
+    --s-lg:  0 20px 50px rgba(0,0,0,.45);
+    --s-xl:  0 32px 80px rgba(0,0,0,.55);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ─── Base reset ──────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; }
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
+
+body {
+  background: var(--c-bg);
+  color: var(--c-text);
+  font-family: "Inter", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+  line-height: 1.5;
+  min-height: 100dvh;
+}
+
+/* ─── Scrollbar ───────────────────────────────────────────── */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--c-line-2); border-radius: 999px; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* ─── Focus ───────────────────────────────────────────────── */
+:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* ─── Selection ───────────────────────────────────────────── */
+::selection { background: var(--c-accent-subtle); color: var(--c-accent); }
+
+/* ─── Skeleton shimmer ────────────────────────────────────── */
+@keyframes shimmer {
+  0%   { background-position: -800px 0; }
+  100% { background-position: 800px 0; }
+}
+.skeleton {
+  border-radius: var(--r-md);
+  background: linear-gradient(
+    90deg,
+    var(--c-tint) 0%,
+    var(--c-tint-2) 50%,
+    var(--c-tint) 100%
+  );
+  background-size: 1600px 100%;
+  animation: shimmer 1.8s ease-in-out infinite;
+}
+
+/* ─── Card ────────────────────────────────────────────────── */
+.ts-card {
+  background: var(--c-surface);
+  border-radius: var(--r-lg);
+  box-shadow: var(--s-sm);
+  overflow: hidden;
+  transition: box-shadow 0.25s ease, transform 0.25s ease;
+}
+.ts-card:hover {
+  box-shadow: var(--s-md);
+  transform: translateY(-2px);
+}
+
+/* ─── Pill button ─────────────────────────────────────────── */
+.ts-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 18px;
+  border-radius: var(--r-pill);
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: all 0.15s ease;
+  cursor: pointer;
+}
+.ts-pill:active { transform: scale(0.97); }
+.ts-pill-primary { background: var(--c-accent); color: #fff; }
+.ts-pill-primary:hover { background: var(--c-accent-hover); }
+.ts-pill-ghost {
+  background: var(--c-tint);
+  color: var(--c-text-2);
+  border: 1px solid var(--c-line);
+}
+.ts-pill-ghost:hover { background: var(--c-tint-2); }
+
+/* ─── Overlay gradients ───────────────────────────────────── */
+.overlay-soft {
+  background: linear-gradient(
+    to top,
+    rgba(20, 16, 12, 0.70) 0%,
+    rgba(20, 16, 12, 0.25) 45%,
+    transparent 72%
+  );
+}
+
+/* ─── Page layout helpers ─────────────────────────────────── */
+.page-pad  { padding-left: var(--page-x); padding-right: var(--page-x); }
+.page-wrap { max-width: var(--max-w); margin: 0 auto; }
+
+/* ─── Listing detail two-column layout ────────────────────── */
+.detail-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 2rem;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .detail-cols { grid-template-columns: 1fr; gap: 1.5rem; }
+}
+
+/* ─── Dashboard responsive sidebar ────────────────────────── */
+.dash-sidebar   { width: 240px; }
+.dash-logo-mark { display: none; }
+@media (max-width: 767px) {
+  .dash-sidebar        { width: 66px; }
+  .dash-collapse       { display: none !important; }   /* text labels hidden on mobile */
+  .dash-logo-mark      { display: block !important; }  /* compact "T" mark shown */
+  .dash-nav-item       { justify-content: center; }
+  .dash-restaurant-card{ padding: 8px !important; }
+}
+
+/* ─── Entrance animations ─────────────────────────────────── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0);    }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.96); }
+  to   { opacity: 1; transform: scale(1);    }
+}
+
+.anim-fade-up   { animation: fadeUp  0.45s cubic-bezier(0.22,1,0.36,1) both; }
+.anim-fade-in   { animation: fadeIn  0.35s ease both; }
+.anim-scale-in  { animation: scaleIn 0.35s cubic-bezier(0.22,1,0.36,1) both; }
+
+/* Staggered delays for lists */
+.anim-delay-1 { animation-delay: 0.05s; }
+.anim-delay-2 { animation-delay: 0.10s; }
+.anim-delay-3 { animation-delay: 0.15s; }
+.anim-delay-4 { animation-delay: 0.20s; }
+.anim-delay-5 { animation-delay: 0.25s; }
+
+/* ─── Sticky detail bar ──────────────────────────────────── */
+.detail-sticky {
+  position: fixed;
+  top: 58px;
+  left: 0;
+  right: 0;
+  z-index: 35;
+  background: rgba(250, 250, 247, 0.88);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid var(--c-line);
+  transition: transform 0.3s cubic-bezier(0.22,1,0.36,1), opacity 0.3s ease;
+}
+.detail-sticky-hidden {
+  transform: translateY(-100%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ─── Social icon buttons ─────────────────────────────────── */
+.social-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1.5px solid var(--c-line);
+  background: var(--c-surface);
+  color: var(--c-text-2);
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+.social-btn:hover  { background: var(--c-tint); }
+.social-btn:active { transform: scale(0.96); }
