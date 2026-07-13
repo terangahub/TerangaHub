@@ -210,6 +210,25 @@ body {
   .detail-cols { grid-template-columns: 1fr; gap: 1.5rem; }
 }
 
+/* ─── Full-menu two-column layout ─────────────────────────── */
+.menu-cols {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  gap: 1.75rem;
+  align-items: start;
+}
+.menu-side    { position: sticky; top: 72px; }
+.menu-catlist { display: flex; flex-direction: column; gap: 4px; }
+.menu-cat-header { display: block; }
+@media (max-width: 820px) {
+  .menu-cols       { grid-template-columns: 1fr; gap: 1rem; }
+  .menu-side       { position: static; }
+  .menu-catlist    { flex-direction: row; overflow-x: auto; scrollbar-width: none; }
+  .menu-catlist::-webkit-scrollbar { display: none; }
+  .menu-cat-header { display: none; }
+  .menu-catcount   { display: none; }
+}
+
 /* ─── Dashboard responsive sidebar ────────────────────────── */
 .dash-sidebar   { width: 240px; }
 .dash-logo-mark { display: none; }

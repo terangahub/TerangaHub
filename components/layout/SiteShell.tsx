@@ -30,7 +30,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
             </div>
             <div style={{ display: "flex", gap: "4rem", fontSize: 14, flexWrap: "wrap" }}>
               {[
-                { title: "Explorer", links: [{ href: "/restaurants", label: "Restaurants" }, { href: "/hotels", label: "Hôtels" }, { href: "/activities", label: "Activités" }] },
+                { title: "Explorer", links: [{ href: "/restaurants", label: "Restaurants" }, { href: "/search", label: "Recherche" }, { href: "/saved", label: "Favoris" }] },
                 { title: "Entreprise", links: [{ href: "#", label: "À propos" }, { href: "#", label: "Ajouter un lieu" }, { href: "#", label: "Contact" }] },
               ].map(({ title, links }) => (
                 <div key={title}>

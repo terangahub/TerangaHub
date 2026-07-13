@@ -3,24 +3,17 @@ import { useState, useEffect, useRef, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Search, X } from "lucide-react";
 import { searchListings, listings } from "@/lib/mock-data";
-import type { Listing, Category } from "@/lib/types";
+import type { Listing } from "@/lib/types";
 import ListingCard from "@/components/ui/ListingCard";
 
-const TRENDING = ["Thiéboudienne", "Vue mer", "Poterie", "Surf", "Almadies", "Boutique hotel"];
-const RECENT   = ["Le Djembé", "Surf Ngor"];
+const TRENDING = ["Thiéboudienne", "Vue mer", "Terrasse", "Yassa", "Almadies", "Fruits de mer"];
+const RECENT   = ["Le Djembé", "Océan Bleu"];
 
-const CATS: { label: string; value: Category | "all" }[] = [
-  { label: "All",          value: "all"         },
-  { label: "Restaurants",  value: "restaurants" },
-  { label: "Hotels",       value: "hotels"      },
-  { label: "Activities",   value: "activities"  },
-];
 
 function Inner() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const [query, setQuery]       = useState(searchParams.get("q") ?? "");
-  const [cat, setCat]           = useState<Category | "all">("all");
   const [results, setResults]   = useState<Listing[] | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -34,9 +27,7 @@ function Inner() {
     if (q.trim()) router.push(`/search?q=${encodeURIComponent(q.trim())}`);
   }
 
-  const filtered = results
-    ? (cat === "all" ? results : results.filter((l) => l.category === cat))
-    : null;
+  const filtered = results;
 
   return (
     <div className="page-wrap page-pad" style={{ maxWidth: "820px" }}>
@@ -79,26 +70,6 @@ function Inner() {
           </button>
         </div>
       </div>
-
-      {/* Category filter (results only) */}
-      {filtered !== null && (
-        <div className="flex gap-2 overflow-x-auto no-scrollbar mb-5 pb-1">
-          {CATS.map(({ label, value }) => (
-            <button
-              key={value}
-              onClick={() => setCat(value)}
-              className="flex-shrink-0 px-3.5 py-1.5 rounded-full text-[12px] font-semibold transition-all active:scale-95"
-              style={{
-                background: cat === value ? "var(--c-accent)" : "var(--c-tint)",
-                color: cat === value ? "white" : "var(--c-text-3)",
-                border: `1px solid ${cat === value ? "var(--c-accent)" : "var(--c-line)"}`,
-              }}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      )}
 
       {/* Empty state */}
       {filtered === null && (

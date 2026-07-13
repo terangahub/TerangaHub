@@ -2,12 +2,10 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Search, MapPin, Heart, User } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 
 const NAV = [
   { href: "/restaurants", label: "Restaurants" },
-  { href: "/hotels",      label: "Hôtels"      },
-  { href: "/activities",  label: "Activités"   },
 ];
 
 export default function TopNav() {
@@ -15,13 +13,6 @@ export default function TopNav() {
   const router   = useRouter();
   const [query, setQuery]         = useState("");
   const [searching, setSearching] = useState(false);
-  const [scrolled, setScrolled]   = useState(false);
-
-  useEffect(() => {
-    const fn = () => setScrolled(window.scrollY > 40);
-    window.addEventListener("scroll", fn, { passive: true });
-    return () => window.removeEventListener("scroll", fn);
-  }, []);
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -31,13 +22,13 @@ export default function TopNav() {
     }
   }
 
-  /* Glass surface — always blur, tint appears subtly on scroll */
+  /* Fully transparent at all times — no background, no border, no scroll flip.
+     A light blur keeps the "liquid glass" feel without any white flash. */
   const glassStyle: React.CSSProperties = {
-    background: scrolled ? "rgba(250,248,245,0.72)" : "transparent",
-    backdropFilter: "blur(28px) saturate(180%)",
-    WebkitBackdropFilter: "blur(28px) saturate(180%)",
-    borderBottom: scrolled ? "1px solid rgba(0,0,0,0.07)" : "1px solid transparent",
-    transition: "background 0.4s ease, border-color 0.35s ease",
+    background: "transparent",
+    backdropFilter: "blur(10px)",
+    WebkitBackdropFilter: "blur(10px)",
+    borderBottom: "1px solid transparent",
   };
 
   /* Small control pill — dark tint, always readable on any bg */

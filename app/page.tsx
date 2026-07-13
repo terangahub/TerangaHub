@@ -27,31 +27,6 @@ function SectionHead({ label, href }: { label: string; href?: string }) {
   );
 }
 
-/* ── Category entry ─────────────────────────────────────────── */
-const CATS = [
-  { href: "/restaurants", label: "Restaurants", icon: "🍽️", sub: "Dakar's best tables" },
-  { href: "/hotels",      label: "Hotels",       icon: "🏨", sub: "Boutique to luxury" },
-  { href: "/activities",  label: "Activities",   icon: "🎨", sub: "Workshops & more" },
-];
-
-function CategoryGrid() {
-  return (
-    <div className="grid grid-cols-3 gap-3 sm:gap-4">
-      {CATS.map(({ href, label, icon, sub }) => (
-        <Link
-          key={href}
-          href={href}
-          className="group flex flex-col items-center text-center p-4 sm:p-5 rounded-2xl transition-all duration-200 hover:shadow-md hover:-translate-y-0.5 active:scale-[0.98]"
-          style={{ background: "var(--c-surface)", border: "1px solid var(--c-line)", boxShadow: "var(--s-xs)" }}
-        >
-          <span className="text-3xl mb-2.5" aria-hidden>{icon}</span>
-          <p className="font-semibold text-[13px] sm:text-[14px] leading-tight" style={{ color: "var(--c-text)" }}>{label}</p>
-          <p className="text-[11px] mt-0.5 hidden sm:block" style={{ color: "var(--c-text-4)" }}>{sub}</p>
-        </Link>
-      ))}
-    </div>
-  );
-}
 
 /* ── Horizontal rail ─────────────────────────────────────────── */
 function Rail({ items, label, href, userCoords }: {
@@ -147,7 +122,7 @@ export default function HomePage() {
             className="text-[16px] sm:text-[18px] leading-relaxed"
             style={{ color: "var(--c-text-3)", maxWidth: "42ch", marginBottom: "2.5rem" }}
           >
-            Discover Dakar's best restaurants, hotels and activities — always up to date.
+            Discover Dakar's best restaurants — menus, hours & reviews, always up to date.
           </p>
 
           {/* Search bar */}
@@ -185,7 +160,7 @@ export default function HomePage() {
 
           {/* Quick suggestions */}
           <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", marginTop: "1.25rem" }}>
-            {["Vue mer", "Fruits de mer", "Surf", "Boutique hotel", "Atelier"].map((s) => (
+            {["Thiéboudienne", "Fruits de mer", "Terrasse", "Yassa", "Vue mer"].map((s) => (
               <button
                 key={s}
                 onClick={() => router.push(`/search?q=${encodeURIComponent(s)}`)}
@@ -204,12 +179,6 @@ export default function HomePage() {
         className="page-wrap page-pad"
         style={{ display: "flex", flexDirection: "column", gap: "4.5rem", paddingTop: "3.5rem", paddingBottom: "5rem" }}
       >
-
-        {/* Categories */}
-        <section>
-          <SectionHead label="Browse by category" />
-          <CategoryGrid />
-        </section>
 
         {/* Featured — wide hero + grid */}
         {featured.length > 0 && (
@@ -261,16 +230,6 @@ export default function HomePage() {
         {newest.length > 0 && (
           <Rail items={newest} label="Just added" />
         )}
-
-        {/* Activities */}
-        <section>
-          <SectionHead label="Activities" href="/activities" />
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: "1.25rem" }}>
-            {getListingsByCategory("activities").map((l) => (
-              <ListingCard key={l.id} listing={l} />
-            ))}
-          </div>
-        </section>
 
         {/* CTA */}
         <section

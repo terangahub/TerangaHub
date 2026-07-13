@@ -3,10 +3,10 @@ import { notFound } from "next/navigation";
 import { use, useState, useEffect } from "react";
 import Link from "next/link";
 import {
-  Phone, MessageCircle, Globe, MapPin, Heart, Star, ChevronLeft, X,
-  Check, PenLine, BadgeCheck, ChevronRight,
+  Phone, MessageCircle, Globe, MapPin, Star, ChevronLeft, X,
+  Check, BadgeCheck, ChevronRight,
 } from "lucide-react";
-import { getListingBySlug, mockUser } from "@/lib/mock-data";
+import { getListingBySlug } from "@/lib/mock-data";
 import { formatDistance, getDistanceKm, DAKAR_CENTER, getLiveStatusFr } from "@/lib/utils";
 import MenuSection from "@/components/listing/MenuSection";
 import HoursTable from "@/components/listing/HoursTable";
@@ -55,16 +55,15 @@ function GalleryModal({ photos, start, onClose }: { photos: { url: string; alt: 
 }
 
 /* ══════════════════════════════════════════════════════════ */
-export default function DetailPage({ params }: { params: Promise<{ category: string; slug: string }> }) {
-  const { category, slug } = use(params);
+export default function DetailPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = use(params);
   const listing = getListingBySlug(slug);
 
-  const [saved, setSaved]     = useState(listing ? mockUser.savedListings.includes(listing.id) : false);
   const [tab, setTab]         = useState("");
   const [gallery, setGallery] = useState<number | null>(null);
   const [heroIdx, setHeroIdx] = useState(0);
 
-  if (!listing || listing.category !== category) notFound();
+  if (!listing || listing.category !== "restaurants") notFound();
 
   const dist    = formatDistance(getDistanceKm(DAKAR_CENTER, listing.coordinates));
   const status  = getLiveStatusFr(listing.hours);
@@ -181,28 +180,24 @@ export default function DetailPage({ params }: { params: Promise<{ category: str
             <span style={{ fontSize: 13, color: "var(--c-text-3)" }}>· {status.text}</span>
           </div>
 
-          {/* Favoris + Écrire un avis */}
-          <div style={{ display: "flex", gap: 10, marginBottom: 16, flexWrap: "wrap" }}>
-            <button
-              onClick={() => setSaved((s) => !s)}
-              style={{ flex: 1, minWidth: 150, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "11px 16px", borderRadius: 13, fontSize: 13.5, fontWeight: 700, cursor: "pointer",
-                background: saved ? "var(--c-accent)" : "var(--c-surface)",
-                color: saved ? "white" : "var(--c-text-2)",
-                border: `1.5px solid ${saved ? "var(--c-accent)" : "var(--c-line-2)"}`,
-                boxShadow: saved ? "0 4px 14px rgba(176,114,66,0.28)" : "none",
-                transition: "all 0.18s ease",
+          {/* Appeler le restaurant */}
+          {listing.contact.phone && (
+            <a
+              href={`tel:${listing.contact.phone}`}
+              style={{
+                display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
+                width: "100%", padding: "13px 16px", borderRadius: 13,
+                fontSize: 14.5, fontWeight: 700, cursor: "pointer", textDecoration: "none",
+                background: "var(--c-accent)", color: "white",
+                boxShadow: "0 5px 16px rgba(176,114,66,0.30)",
+                marginBottom: 16, transition: "opacity 0.15s ease",
               }}
+              onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.opacity = "0.9")}
+              onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.opacity = "1")}
             >
-              <Heart size={15} fill={saved ? "white" : "none"} style={{ color: saved ? "white" : "var(--c-text-3)" }} />
-              {saved ? "Dans mes favoris" : "Ajouter aux favoris"}
-            </button>
-            <button
-              onClick={() => setTab("avis")}
-              style={{ flex: 1, minWidth: 150, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "11px 16px", borderRadius: 13, fontSize: 13.5, fontWeight: 700, cursor: "pointer", background: "var(--c-surface)", color: "var(--c-text-2)", border: "1.5px solid var(--c-line-2)", transition: "all 0.18s ease" }}
-            >
-              <PenLine size={14} style={{ color: "var(--c-accent)" }} /> Donner un avis
-            </button>
-          </div>
+              <Phone size={16} /> Appeler le restaurant
+            </a>
+          )}
 
           {/* Social — icon only */}
           {(listing.social.instagram || listing.social.facebook || listing.social.snapchat || listing.social.tiktok || listing.contact.website || listing.contact.whatsapp) && (
@@ -246,7 +241,19 @@ export default function DetailPage({ params }: { params: Promise<{ category: str
       {/* ══ ACTIVE SECTION ═════════════════════════════════════ */}
       <div key={active} className="anim-fade-up" style={{ background: "var(--c-surface)", borderRadius: 22, border: "1px solid var(--c-line)", boxShadow: "var(--s-sm)", padding: "clamp(1.25rem,3vw,2rem)" }}>
 
-        {active === "menu" && listing.menu && <MenuSection menu={listing.menu} />}
+        {active === "menu" && listing.menu && (
+          <div>
+            <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 16 }}>
+              <Link
+                href={`/${listing.slug}/menu`}
+                style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "9px 16px", borderRadius: 999, background: "var(--c-accent-faint)", color: "var(--c-accent)", border: "1px solid var(--c-accent-subtle)", fontSize: 13, fontWeight: 700, textDecoration: "none" }}
+              >
+                Voir la carte complète avec photos →
+              </Link>
+            </div>
+            <MenuSection menu={listing.menu} />
+          </div>
+        )}
 
         {active === "rooms" && listing.roomTypes && (
           <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
