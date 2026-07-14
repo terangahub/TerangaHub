@@ -3,12 +3,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   LayoutDashboard, UtensilsCrossed, Clock, ImageIcon, LogOut, Store,
-  ChevronRight,
+  ChevronRight, Megaphone,
 } from "lucide-react";
 
 const NAV = [
   { href: "/dashboard",        icon: LayoutDashboard, label: "Vue d'ensemble" },
   { href: "/dashboard/menu",   icon: UtensilsCrossed, label: "Menu"           },
+  { href: "/dashboard/events", icon: Megaphone,       label: "Événements"     },
   { href: "/dashboard/hours",  icon: Clock,           label: "Horaires"       },
   { href: "/dashboard/photos", icon: ImageIcon,        label: "Photos"         },
 ];
