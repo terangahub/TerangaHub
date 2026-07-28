@@ -210,6 +210,9 @@ body {
   .detail-cols { grid-template-columns: 1fr; gap: 1.5rem; }
 }
 
+/* ─── Inputs placeholder colour ───────────────────────────── */
+.ts-input::placeholder { color: var(--c-text-4); opacity: 1; }
+
 /* ─── Full-menu two-column layout ─────────────────────────── */
 .menu-cols {
   display: grid;

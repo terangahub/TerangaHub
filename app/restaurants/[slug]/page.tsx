@@ -4,11 +4,10 @@ import { use, useState, useEffect } from "react";
 import Link from "next/link";
 import {
   Phone, MessageCircle, Globe, MapPin, Star, ChevronLeft, X,
-  Check, BadgeCheck, ChevronRight,
+  Check, BadgeCheck, ChevronRight, UtensilsCrossed,
 } from "lucide-react";
 import { getListingBySlug } from "@/lib/mock-data";
 import { formatDistance, getDistanceKm, DAKAR_CENTER, getLiveStatusFr } from "@/lib/utils";
-import MenuSection from "@/components/listing/MenuSection";
 import HoursTable from "@/components/listing/HoursTable";
 import ReviewList from "@/components/listing/ReviewList";
 
@@ -71,14 +70,12 @@ export default function DetailPage({ params }: { params: Promise<{ slug: string 
   const heroImg = photos[heroIdx] ?? photos[0];
   const features = Array.from(new Set([...(listing.tags ?? []), ...(listing.amenities ?? [])]));
 
-  // Section tabs — Menu first (the primary reflex / QR target)
-  const tabs: { id: string; label: string }[] = [];
-  if (listing.menu?.length)                  tabs.push({ id: "menu",  label: "Menu" });
-  else if (listing.roomTypes?.length)        tabs.push({ id: "rooms", label: "Chambres" });
-  else if (listing.activitySchedule?.length) tabs.push({ id: "sched", label: "Séances" });
-  tabs.push({ id: "hours",  label: "Horaires" });
-  tabs.push({ id: "avis",   label: "Avis" });
-  tabs.push({ id: "photos", label: "Photos" });
+  // Section tabs — Menu lives in its own full page (via "Voir le menu" button)
+  const tabs: { id: string; label: string }[] = [
+    { id: "hours",  label: "Horaires" },
+    { id: "avis",   label: "Avis" },
+    { id: "photos", label: "Photos" },
+  ];
   const active = tab || tabs[0].id;
 
   return (
@@ -180,7 +177,7 @@ export default function DetailPage({ params }: { params: Promise<{ slug: string 
             <span style={{ fontSize: 13, color: "var(--c-text-3)" }}>· {status.text}</span>
           </div>
 
-          {/* Appeler le restaurant */}
+          {/* Appeler le restaurant — vert */}
           {listing.contact.phone && (
             <a
               href={`tel:${listing.contact.phone}`}
@@ -188,9 +185,9 @@ export default function DetailPage({ params }: { params: Promise<{ slug: string 
                 display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
                 width: "100%", padding: "13px 16px", borderRadius: 13,
                 fontSize: 14.5, fontWeight: 700, cursor: "pointer", textDecoration: "none",
-                background: "var(--c-accent)", color: "white",
-                boxShadow: "0 5px 16px rgba(176,114,66,0.30)",
-                marginBottom: 16, transition: "opacity 0.15s ease",
+                background: "var(--c-green)", color: "white",
+                boxShadow: "0 5px 16px rgba(26,107,60,0.28)",
+                marginBottom: 10, transition: "opacity 0.15s ease",
               }}
               onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.opacity = "0.9")}
               onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.opacity = "1")}
@@ -198,6 +195,25 @@ export default function DetailPage({ params }: { params: Promise<{ slug: string 
               <Phone size={16} /> Appeler le restaurant
             </a>
           )}
+
+          {/* Voir le menu complet — orange (accent) */}
+          {listing.menu?.length ? (
+            <Link
+              href={`/${listing.slug}/menu`}
+              style={{
+                display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
+                width: "100%", padding: "13px 16px", borderRadius: 13,
+                fontSize: 14.5, fontWeight: 700, textDecoration: "none",
+                background: "var(--c-accent)", color: "white",
+                boxShadow: "0 5px 16px rgba(176,114,66,0.30)",
+                marginBottom: 16, transition: "opacity 0.15s ease",
+              }}
+              onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.opacity = "0.9")}
+              onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.opacity = "1")}
+            >
+              <UtensilsCrossed size={16} /> Voir le menu
+            </Link>
+          ) : null}
 
           {/* Social — icon only */}
           {(listing.social.instagram || listing.social.facebook || listing.social.snapchat || listing.social.tiktok || listing.contact.website || listing.contact.whatsapp) && (
@@ -240,20 +256,6 @@ export default function DetailPage({ params }: { params: Promise<{ slug: string 
 
       {/* ══ ACTIVE SECTION ═════════════════════════════════════ */}
       <div key={active} className="anim-fade-up" style={{ background: "var(--c-surface)", borderRadius: 22, border: "1px solid var(--c-line)", boxShadow: "var(--s-sm)", padding: "clamp(1.25rem,3vw,2rem)" }}>
-
-        {active === "menu" && listing.menu && (
-          <div>
-            <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 16 }}>
-              <Link
-                href={`/${listing.slug}/menu`}
-                style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "9px 16px", borderRadius: 999, background: "var(--c-accent-faint)", color: "var(--c-accent)", border: "1px solid var(--c-accent-subtle)", fontSize: 13, fontWeight: 700, textDecoration: "none" }}
-              >
-                Voir la carte complète avec photos →
-              </Link>
-            </div>
-            <MenuSection menu={listing.menu} />
-          </div>
-        )}
 
         {active === "rooms" && listing.roomTypes && (
           <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
