@@ -1,6 +1,8 @@
 "use client";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect } from "react";
+import { useAuth } from "@/lib/auth-context";
 import {
   LayoutDashboard, UtensilsCrossed, Clock, ImageIcon, LogOut, Store,
   ChevronRight, Megaphone,
@@ -70,6 +72,26 @@ function NavItem({ href, icon: Icon, label, active }: {
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router   = useRouter();
+  const { user, loading, logout } = useAuth();
+
+  // Protect the dashboard — redirect to /auth if not logged in.
+  useEffect(() => {
+    if (!loading && !user) router.replace("/auth");
+  }, [loading, user, router]);
+
+  async function handleLogout() {
+    await logout();
+    router.replace("/");
+  }
+
+  if (loading || !user) {
+    return (
+      <div style={{ minHeight: "100dvh", display: "flex", alignItems: "center", justifyContent: "center", background: "var(--c-bg)" }}>
+        <p style={{ fontSize: 14, color: "var(--c-text-4)", fontWeight: 600 }}>Chargement…</p>
+      </div>
+    );
+  }
 
   return (
     <div style={{ display: "flex", minHeight: "100dvh", background: "var(--c-bg)" }}>
@@ -153,13 +175,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         {/* Bottom */}
         <div style={{ padding: "1rem 0.75rem 1.5rem" }}>
           <div style={{ height: 1, background: "rgba(255,255,255,0.07)", marginBottom: 12 }} />
-          <Link
-            href="/"
+          <button
+            onClick={handleLogout}
             title="Déconnexion"
             className="dash-nav-item"
             style={{
-              display: "flex", alignItems: "center", gap: 10,
+              display: "flex", alignItems: "center", gap: 10, width: "100%",
               padding: "10px 14px", borderRadius: 12, textDecoration: "none",
+              background: "transparent", border: "none", cursor: "pointer",
               transition: "background 0.15s ease",
             }}
             onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.background = "rgba(255,255,255,0.07)")}
@@ -169,7 +192,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               <LogOut size={14} style={{ color: "rgba(255,255,255,0.50)" }} />
             </div>
             <span className="dash-collapse" style={{ fontSize: 13, color: "rgba(255,255,255,0.50)", fontWeight: 500 }}>Déconnexion</span>
-          </Link>
+          </button>
         </div>
       </aside>
 

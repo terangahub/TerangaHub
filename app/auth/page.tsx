@@ -6,6 +6,19 @@ import {
   Eye, EyeOff, ChevronLeft, Plus, X, Phone,
   Store, User, ChevronRight,
 } from "lucide-react";
+import { useAuth } from "@/lib/auth-context";
+
+/** Turn a Firebase auth error code into a readable French message. */
+function authError(e: unknown): string {
+  const code = (e as { code?: string })?.code ?? "";
+  if (code.includes("email-already-in-use")) return "Cet email est déjà utilisé.";
+  if (code.includes("invalid-email")) return "Adresse email invalide.";
+  if (code.includes("weak-password")) return "Mot de passe trop faible (min. 6 caractères).";
+  if (code.includes("invalid-credential") || code.includes("wrong-password") || code.includes("user-not-found"))
+    return "Email ou mot de passe incorrect.";
+  if (code.includes("popup-closed")) return "Connexion Google annulée.";
+  return "Une erreur est survenue. Réessayez.";
+}
 
 /* ── Tiny input component ─────────────────────────────────── */
 function Field({
@@ -127,8 +140,11 @@ type SigninTab = "user" | "restaurant";
 
 export default function AuthPage() {
   const router = useRouter();
+  const { login, loginWithGoogle, signupRestaurant } = useAuth();
   const [mode, setMode] = useState<Mode>("signin");
   const [signinTab, setSigninTab] = useState<SigninTab>("user");
+  const [error, setError] = useState("");
+  const [busy, setBusy]   = useState(false);
 
   /* Sign in fields */
   const [siEmail, setSiEmail]       = useState("");
@@ -141,6 +157,7 @@ export default function AuthPage() {
   const [suConfirm, setSuConfirm]   = useState("");
 
   /* Restaurant sign up */
+  const [rEmail, setREmail]         = useState("");
   const [rName, setRName]           = useState("");
   const [rAddress, setRAddress]     = useState("");
   const [rPhones, setRPhones]       = useState(["", "", ""]);
@@ -155,6 +172,44 @@ export default function AuthPage() {
 
   function goToDashboard() { router.push("/dashboard"); }
   function goToHome() { router.push("/"); }
+
+  async function handleSignin(e: React.FormEvent) {
+    e.preventDefault();
+    setError(""); setBusy(true);
+    try {
+      const prof = await login(siEmail, siPassword);
+      prof?.role === "restaurant" ? goToDashboard() : goToHome();
+    } catch (err) { setError(authError(err)); } finally { setBusy(false); }
+  }
+
+  async function handleGoogle() {
+    setError(""); setBusy(true);
+    try {
+      const prof = await loginWithGoogle();
+      prof?.role === "restaurant" ? goToDashboard() : goToHome();
+    } catch (err) { setError(authError(err)); } finally { setBusy(false); }
+  }
+
+  async function handleRestaurantSignup(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
+    if (rPassword !== rConfirm) { setError("Les mots de passe ne correspondent pas."); return; }
+    setBusy(true);
+    try {
+      await signupRestaurant({
+        email: rEmail, password: rPassword, name: rName, address: rAddress,
+        phones: rPhones,
+        socials: { instagram: rInsta, facebook: rFacebook, snapchat: rSnap, tiktok: rTiktok, website: rWebsite },
+      });
+      goToDashboard();
+    } catch (err) { setError(authError(err)); } finally { setBusy(false); }
+  }
+
+  const errorBanner = error ? (
+    <div style={{ padding: "10px 14px", borderRadius: 12, background: "var(--c-red-bg)", border: "1px solid var(--c-red)", marginBottom: 14 }}>
+      <p style={{ fontSize: 13, color: "var(--c-red)", fontWeight: 600 }}>{error}</p>
+    </div>
+  ) : null;
 
   const card: React.CSSProperties = {
     background: "var(--c-surface)",
@@ -238,10 +293,9 @@ export default function AuthPage() {
             ))}
           </div>
 
-          <form
-            onSubmit={(e) => { e.preventDefault(); signinTab === "restaurant" ? goToDashboard() : goToHome(); }}
-            style={{ display: "flex", flexDirection: "column", gap: 16 }}
-          >
+          {errorBanner}
+
+          <form onSubmit={handleSignin} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             <Field label="Adresse email" type="email" placeholder="vous@exemple.com" value={siEmail} onChange={setSiEmail} required />
             <Field label="Mot de passe" type="password" placeholder="••••••••" value={siPassword} onChange={setSiPassword} required />
 
@@ -251,12 +305,12 @@ export default function AuthPage() {
               </button>
             </div>
 
-            <SubmitBtn label={signinTab === "restaurant" ? "Accéder au tableau de bord →" : "Se connecter"} />
+            <SubmitBtn label={busy ? "Connexion…" : signinTab === "restaurant" ? "Accéder au tableau de bord →" : "Se connecter"} />
           </form>
 
           <div style={{ margin: "20px 0" }}><OrDivider /></div>
 
-          <GoogleBtn label="Continuer avec Google" onClick={goToHome} />
+          <GoogleBtn label="Continuer avec Google" onClick={handleGoogle} />
 
           <p style={{ textAlign: "center", marginTop: 24, fontSize: 13, color: "var(--c-text-4)" }}>
             Pas encore de compte ?{" "}
@@ -338,7 +392,7 @@ export default function AuthPage() {
           </div>
 
           <div style={{ marginBottom: 20 }}><OrDivider /></div>
-          <GoogleBtn label="Continuer avec Google" onClick={goToHome} />
+          <GoogleBtn label="Continuer avec Google" onClick={handleGoogle} />
 
           <p style={{ textAlign: "center", marginTop: 22, fontSize: 13, color: "var(--c-text-4)" }}>
             Déjà un compte ?{" "}
@@ -465,26 +519,36 @@ export default function AuthPage() {
               <SubmitBtn label="Continuer →" />
             </form>
           ) : (
-            /* ── Step 2: Password ─────────────────────── */
+            /* ── Step 2: Email + Password ─────────────── */
             <form
-              onSubmit={(e) => { e.preventDefault(); goToDashboard(); }}
+              onSubmit={handleRestaurantSignup}
               style={{ display: "flex", flexDirection: "column", gap: 16 }}
             >
               <h1 style={{ fontWeight: 800, fontSize: 20, color: "var(--c-text)", letterSpacing: "-0.02em", marginBottom: 2 }}>
                 Sécurisez votre compte
               </h1>
               <p style={{ fontSize: 13, color: "var(--c-text-3)", marginBottom: 4 }}>
-                Choisissez un mot de passe pour <strong>{rName || "votre restaurant"}</strong>
+                Identifiants de connexion pour <strong>{rName || "votre restaurant"}</strong>
               </p>
 
+              {errorBanner}
+
+              <Field
+                label="Adresse email"
+                type="email"
+                placeholder="contact@monrestaurant.sn"
+                value={rEmail}
+                onChange={setREmail}
+                required
+              />
               <Field
                 label="Mot de passe"
                 type="password"
-                placeholder="Minimum 8 caractères"
+                placeholder="Minimum 6 caractères"
                 value={rPassword}
                 onChange={setRPassword}
                 required
-                hint="Minimum 8 caractères, incluez des chiffres et symboles"
+                hint="Minimum 6 caractères"
               />
               <Field
                 label="Confirmer le mot de passe"
@@ -508,7 +572,7 @@ export default function AuthPage() {
                 <p style={{ fontSize: 12, color: "var(--c-text-4)", marginTop: 2 }}>{rPhones[0]}</p>
               </div>
 
-              <SubmitBtn label="Créer mon restaurant 🎉" />
+              <SubmitBtn label={busy ? "Création…" : "Créer mon restaurant 🎉"} />
 
               <p style={{ fontSize: 11, color: "var(--c-text-4)", textAlign: "center", lineHeight: 1.6 }}>
                 En vous inscrivant, vous acceptez nos <span style={{ color: "var(--c-accent)", cursor: "pointer" }}>Conditions d'utilisation</span> et notre <span style={{ color: "var(--c-accent)", cursor: "pointer" }}>Politique de confidentialité</span>
