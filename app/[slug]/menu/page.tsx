@@ -10,8 +10,6 @@ import { getHoursStatusFr, type WeeklyHours, type SpecialDay } from "@/lib/hours
 const xof = (n: number) =>
   new Intl.NumberFormat("fr-SN", { style: "currency", currency: "XOF", minimumFractionDigits: 0 }).format(n);
 
-const dishImg = (slug: string, id: string) => `https://picsum.photos/seed/${slug}-${id}-dish/300/300`;
-
 function catIcon(name: string) {
   const n = name.toLowerCase();
   if (/grill|viande|brochet|poulet|agneau|bœuf|boeuf/.test(n)) return "🍖";
@@ -220,8 +218,12 @@ export default function FullMenuPage({ params }: { params: Promise<{ slug: strin
                     const unavailable = item.available === false;
                     return (
                       <div key={item.id} style={{ display: "flex", alignItems: "center", gap: 14, padding: "14px 16px", borderTop: i === 0 ? "none" : "1px solid var(--c-line)", opacity: unavailable ? 0.62 : 1 }}>
-                        <div style={{ width: 66, height: 66, borderRadius: 14, overflow: "hidden", flexShrink: 0, background: "var(--c-tint)", position: "relative" }}>
-                          <img src={item.photo || dishImg(view.slug, item.id)} alt={item.name} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", filter: unavailable ? "grayscale(0.7)" : "none" }} />
+                        <div style={{ width: 66, height: 66, borderRadius: 14, overflow: "hidden", flexShrink: 0, background: "var(--c-tint)", position: "relative", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                          {item.photo ? (
+                            <img src={item.photo} alt={item.name} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", filter: unavailable ? "grayscale(0.7)" : "none" }} />
+                          ) : (
+                            <span aria-hidden style={{ fontSize: 26, opacity: unavailable ? 0.4 : 0.65 }}>{catIcon(cat.name)}</span>
+                          )}
                         </div>
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 3 }}>

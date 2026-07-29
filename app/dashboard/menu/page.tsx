@@ -56,14 +56,6 @@ function ItemModal({ item, categories, initialCatId, onSave, onClose, busy }: {
         </div>
 
         <div style={{ padding: "18px 20px 22px", display: "flex", flexDirection: "column", gap: 14 }}>
-          {/* Photo (placeholder for now — Storage à l'étape 5) */}
-          <div style={{ height: 110, borderRadius: 16, border: "2px dashed var(--c-line-2)", background: "var(--c-tint)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 6 }}>
-            <div style={{ width: 36, height: 36, borderRadius: 10, background: "var(--c-surface)", display: "flex", alignItems: "center", justifyContent: "center" }}>
-              <ImageIcon size={16} style={{ color: "var(--c-accent)" }} />
-            </div>
-            <p style={{ fontSize: 12, color: "var(--c-text-4)", fontWeight: 600 }}>Photo bientôt disponible</p>
-          </div>
-
           <div>
             <label style={labelSt}>Catégorie *</label>
             <select value={catId} onChange={(e) => setCatId(e.target.value)} style={{ ...inp(), cursor: "pointer" }}>
