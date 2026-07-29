@@ -1,176 +1,105 @@
 "use client";
-import { useState } from "react";
-import { Plus, X, Edit2, Trash2, ImageIcon, Star } from "lucide-react";
-
-type Item = { id: string; name: string; description: string; price: string; available: boolean; special?: boolean };
-type Category = { id: string; name: string; emoji: string; items: Item[] };
-
-const INITIAL: Category[] = [
-  { id: "c1", emoji: "🍳", name: "Brunch", items: [
-    { id: "i1", name: "Assiette Brunch",   description: "Œufs, avocat, pain grillé, jus frais",        price: "6500", available: true  },
-    { id: "i2", name: "Pancakes Bissap",   description: "Pancakes hibiscus, sirop de miel local",       price: "4500", available: true  },
-  ]},
-  { id: "c2", emoji: "🍽️", name: "Déjeuner", items: [
-    { id: "i3", name: "Thiéboudienne",     description: "Riz au poisson, légumes de saison",            price: "4500", available: true, special: true },
-    { id: "i4", name: "Yassa Poulet",      description: "Poulet mariné aux oignons et citron",          price: "3800", available: false },
-    { id: "i5", name: "Mafé Agneau",       description: "Ragout d'agneau à la sauce d'arachide",        price: "4200", available: true  },
-  ]},
-  { id: "c3", emoji: "🥗", name: "Entrées", items: [
-    { id: "i6", name: "Salade Dakaroise",  description: "Avocat, mangue, crevettes grillées",           price: "2200", available: true  },
-  ]},
-  { id: "c4", emoji: "🥤", name: "Boissons", items: [
-    { id: "i7", name: "Bissap frais",      description: "Jus d'hibiscus maison, pressé du jour",        price: "800",  available: true  },
-    { id: "i8", name: "Gingembre citron",  description: "Boisson fraîche gingembre et citron vert",     price: "800",  available: true  },
-  ]},
-];
+import { useEffect, useState } from "react";
+import { Plus, X, Edit2, Trash2, ImageIcon, Star, ChevronUp, ChevronDown } from "lucide-react";
+import { useRestaurant } from "@/lib/restaurant-context";
+import {
+  fetchMenu, addCategory, deleteCategory, addItem, updateItem, deleteItem,
+  reorderItems, reorderCategories,
+  type MenuCat, type MenuDish,
+} from "@/lib/menu";
 
 const EMOJIS = ["🍳","🍽️","🥗","🥤","🍰","🍖","🥩","🥘","🍜","🧆","🫕","🥂","🐟","🍕","🍔","☕"];
 
-const xof = (v: string) => {
-  const n = parseFloat(v);
-  return isNaN(n) ? "—" : new Intl.NumberFormat("fr-SN", { style: "currency", currency: "XOF", minimumFractionDigits: 0 }).format(n);
-};
-
-function uid() { return Math.random().toString(36).slice(2, 9); }
+const xof = (v: number) =>
+  isNaN(v) ? "—" : new Intl.NumberFormat("fr-SN", { style: "currency", currency: "XOF", minimumFractionDigits: 0 }).format(v);
 
 /* ── Toggle switch ────────────────────────────────────────── */
 function Toggle({ on, onChange }: { on: boolean; onChange: () => void }) {
   return (
-    <button
-      onClick={onChange}
-      title={on ? "Disponible — cliquer pour désactiver" : "Indisponible — cliquer pour activer"}
-      style={{
-        width: 44, height: 26, borderRadius: 999, flexShrink: 0,
-        background: on ? "var(--c-accent)" : "var(--c-line-2)",
-        border: "none", cursor: "pointer", position: "relative",
-        transition: "background 0.22s ease",
-        boxShadow: on ? "0 0 12px rgba(176,114,66,0.35)" : "none",
-      }}
-    >
-      <div style={{
-        position: "absolute", top: 3, left: on ? 21 : 3,
-        width: 20, height: 20, borderRadius: "50%",
-        background: "white",
-        boxShadow: "0 1px 4px rgba(0,0,0,0.20)",
-        transition: "left 0.22s cubic-bezier(0.34,1.56,0.64,1)",
-      }} />
+    <button onClick={onChange} title={on ? "Disponible" : "Indisponible"}
+      style={{ width: 44, height: 26, borderRadius: 999, flexShrink: 0, background: on ? "var(--c-accent)" : "var(--c-line-2)", border: "none", cursor: "pointer", position: "relative", transition: "background 0.22s ease", boxShadow: on ? "0 0 12px rgba(176,114,66,0.35)" : "none" }}>
+      <div style={{ position: "absolute", top: 3, left: on ? 21 : 3, width: 20, height: 20, borderRadius: "50%", background: "white", boxShadow: "0 1px 4px rgba(0,0,0,0.20)", transition: "left 0.22s cubic-bezier(0.34,1.56,0.64,1)" }} />
     </button>
   );
 }
 
 /* ── Item modal (centered) ────────────────────────────────── */
-function ItemModal({ item, categories, initialCatId, onSave, onClose }: {
-  item?: Partial<Item>;
+interface ItemDraft { id?: string; name: string; description: string; price: number; available: boolean; special: boolean; }
+function ItemModal({ item, categories, initialCatId, onSave, onClose, busy }: {
+  item?: MenuDish;
   categories: { id: string; name: string; emoji: string }[];
   initialCatId: string;
-  onSave: (i: Item, catId: string) => void;
+  onSave: (i: ItemDraft, catId: string) => void;
   onClose: () => void;
+  busy: boolean;
 }) {
-  const [name,  setName]  = useState(item?.name        ?? "");
-  const [desc,  setDesc]  = useState(item?.description ?? "");
-  const [price, setPrice] = useState(item?.price       ?? "");
-  const [avail, setAvail] = useState(item?.available   ?? true);
+  const [name, setName]     = useState(item?.name ?? "");
+  const [desc, setDesc]     = useState(item?.description ?? "");
+  const [price, setPrice]   = useState(item ? String(item.price) : "");
+  const [avail, setAvail]   = useState(item?.available ?? true);
   const [special, setSpecial] = useState(item?.special ?? false);
-  const [catId, setCatId] = useState(initialCatId);
+  const [catId, setCatId]   = useState(initialCatId);
 
   const inp = (extra?: React.CSSProperties): React.CSSProperties => ({
-    width: "100%", padding: "11px 14px", borderRadius: 12,
-    border: "1.5px solid var(--c-line)", background: "var(--c-tint)",
-    fontSize: 14, color: "var(--c-text)", outline: "none", fontFamily: "inherit",
-    ...extra,
+    width: "100%", padding: "11px 14px", borderRadius: 12, border: "1.5px solid var(--c-line)",
+    background: "var(--c-tint)", fontSize: 14, color: "var(--c-text)", outline: "none", fontFamily: "inherit", ...extra,
   });
 
   return (
-    <div
-      style={{ position: "fixed", inset: 0, zIndex: 70, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(0,0,0,0.55)", backdropFilter: "blur(6px)", padding: "1.25rem" }}
-      onClick={onClose}
-    >
-      <div
-        className="anim-scale-in"
-        onClick={(e) => e.stopPropagation()}
-        style={{ width: "100%", maxWidth: 500, maxHeight: "90dvh", overflowY: "auto", background: "var(--c-surface)", borderRadius: 24, boxShadow: "var(--s-xl)" }}
-      >
+    <div style={{ position: "fixed", inset: 0, zIndex: 70, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(0,0,0,0.55)", backdropFilter: "blur(6px)", padding: "1.25rem" }} onClick={onClose}>
+      <div className="anim-scale-in" onClick={(e) => e.stopPropagation()} style={{ width: "100%", maxWidth: 500, maxHeight: "90dvh", overflowY: "auto", background: "var(--c-surface)", borderRadius: 24, boxShadow: "var(--s-xl)" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "20px 20px 0" }}>
-          <h3 style={{ fontWeight: 800, fontSize: 18, color: "var(--c-text)", letterSpacing: "-0.02em" }}>
-            {item?.id ? "Modifier le plat" : "Nouveau plat"}
-          </h3>
+          <h3 style={{ fontWeight: 800, fontSize: 18, color: "var(--c-text)", letterSpacing: "-0.02em" }}>{item ? "Modifier le plat" : "Nouveau plat"}</h3>
           <button onClick={onClose} style={{ width: 32, height: 32, borderRadius: "50%", background: "var(--c-tint)", border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>
             <X size={15} style={{ color: "var(--c-text-3)" }} />
           </button>
         </div>
 
         <div style={{ padding: "18px 20px 22px", display: "flex", flexDirection: "column", gap: 14 }}>
-          {/* Photo upload */}
-          <div
-            style={{ height: 110, borderRadius: 16, border: "2px dashed var(--c-line-2)", background: "var(--c-tint)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 6, cursor: "pointer", transition: "all 0.15s ease" }}
-            onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.borderColor = "var(--c-accent)"; (e.currentTarget as HTMLElement).style.background = "var(--c-accent-faint)"; }}
-            onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.borderColor = "var(--c-line-2)"; (e.currentTarget as HTMLElement).style.background = "var(--c-tint)"; }}
-          >
+          {/* Photo (placeholder for now — Storage à l'étape 5) */}
+          <div style={{ height: 110, borderRadius: 16, border: "2px dashed var(--c-line-2)", background: "var(--c-tint)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 6 }}>
             <div style={{ width: 36, height: 36, borderRadius: 10, background: "var(--c-surface)", display: "flex", alignItems: "center", justifyContent: "center" }}>
               <ImageIcon size={16} style={{ color: "var(--c-accent)" }} />
             </div>
-            <p style={{ fontSize: 12, color: "var(--c-text-4)", fontWeight: 600 }}>Ajouter une photo (optionnel)</p>
+            <p style={{ fontSize: 12, color: "var(--c-text-4)", fontWeight: 600 }}>Photo bientôt disponible</p>
           </div>
 
-          {/* Category */}
           <div>
-            <label style={{ display: "block", fontSize: 11, fontWeight: 700, color: "var(--c-text-3)", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 6 }}>Catégorie *</label>
-            <select
-              value={catId}
-              onChange={(e) => setCatId(e.target.value)}
-              style={{ ...inp(), cursor: "pointer", appearance: "none", backgroundImage: "none" }}
-            >
-              {categories.map((c) => (
-                <option key={c.id} value={c.id}>{c.emoji}  {c.name}</option>
-              ))}
+            <label style={labelSt}>Catégorie *</label>
+            <select value={catId} onChange={(e) => setCatId(e.target.value)} style={{ ...inp(), cursor: "pointer" }}>
+              {categories.map((c) => <option key={c.id} value={c.id}>{c.emoji}  {c.name}</option>)}
             </select>
           </div>
-
-          {/* Name */}
           <div>
-            <label style={{ display: "block", fontSize: 11, fontWeight: 700, color: "var(--c-text-3)", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 6 }}>Nom du plat *</label>
-            <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex: Thiéboudienne royale"
-              style={inp()} onFocus={(e) => (e.currentTarget.style.borderColor = "var(--c-accent)")} onBlur={(e) => (e.currentTarget.style.borderColor = "var(--c-line)")} />
+            <label style={labelSt}>Nom du plat *</label>
+            <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex: Thiéboudienne royale" style={inp()}
+              onFocus={(e) => (e.currentTarget.style.borderColor = "var(--c-accent)")} onBlur={(e) => (e.currentTarget.style.borderColor = "var(--c-line)")} />
           </div>
-
-          {/* Description */}
           <div>
-            <label style={{ display: "block", fontSize: 11, fontWeight: 700, color: "var(--c-text-3)", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 6 }}>Description</label>
-            <textarea value={desc} onChange={(e) => setDesc(e.target.value)} placeholder="Ingrédients, accompagnements…" rows={2}
-              style={{ ...inp(), resize: "none" }} onFocus={(e) => (e.currentTarget.style.borderColor = "var(--c-accent)")} onBlur={(e) => (e.currentTarget.style.borderColor = "var(--c-line)")} />
+            <label style={labelSt}>Description</label>
+            <textarea value={desc} onChange={(e) => setDesc(e.target.value)} rows={2} placeholder="Ingrédients, accompagnements…" style={{ ...inp(), resize: "none" }}
+              onFocus={(e) => (e.currentTarget.style.borderColor = "var(--c-accent)")} onBlur={(e) => (e.currentTarget.style.borderColor = "var(--c-line)")} />
           </div>
-
-          {/* Price + availability */}
           <div style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: 12, alignItems: "end" }}>
             <div>
-              <label style={{ display: "block", fontSize: 11, fontWeight: 700, color: "var(--c-text-3)", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 6 }}>Prix (FCFA) *</label>
+              <label style={labelSt}>Prix (FCFA) *</label>
               <div style={{ position: "relative" }}>
-                <input type="number" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="4 500"
-                  style={{ ...inp(), paddingRight: 64 }}
+                <input type="number" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="4 500" style={{ ...inp(), paddingRight: 64 }}
                   onFocus={(e) => (e.currentTarget.style.borderColor = "var(--c-accent)")} onBlur={(e) => (e.currentTarget.style.borderColor = "var(--c-line)")} />
                 <span style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", fontSize: 11, fontWeight: 700, color: "var(--c-accent)" }}>FCFA</span>
               </div>
             </div>
             <div style={{ paddingBottom: 2 }}>
-              <label style={{ display: "block", fontSize: 11, fontWeight: 700, color: "var(--c-text-3)", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 10 }}>Dispo</label>
+              <label style={labelSt}>Dispo</label>
               <Toggle on={avail} onChange={() => setAvail((v) => !v)} />
             </div>
           </div>
 
           {/* Spécialité du jour */}
-          <div
-            role="switch"
-            aria-checked={special}
-            tabIndex={0}
+          <div role="switch" aria-checked={special} tabIndex={0}
             onClick={() => setSpecial((v) => !v)}
             onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSpecial((v) => !v); } }}
-            style={{
-              display: "flex", alignItems: "center", gap: 12, padding: "12px 14px", borderRadius: 13, cursor: "pointer", textAlign: "left",
-              border: `1.5px solid ${special ? "var(--c-accent)" : "var(--c-line)"}`,
-              background: special ? "var(--c-accent-faint)" : "var(--c-tint)",
-              transition: "all 0.15s ease",
-            }}
-          >
+            style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 14px", borderRadius: 13, cursor: "pointer", border: `1.5px solid ${special ? "var(--c-accent)" : "var(--c-line)"}`, background: special ? "var(--c-accent-faint)" : "var(--c-tint)", transition: "all 0.15s ease" }}>
             <div style={{ width: 34, height: 34, borderRadius: 10, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: special ? "var(--c-accent)" : "var(--c-surface)", border: special ? "none" : "1px solid var(--c-line)" }}>
               <Star size={16} fill={special ? "white" : "none"} style={{ color: special ? "white" : "var(--c-text-4)" }} />
             </div>
@@ -178,74 +107,139 @@ function ItemModal({ item, categories, initialCatId, onSave, onClose }: {
               <p style={{ fontSize: 13.5, fontWeight: 700, color: special ? "var(--c-accent)" : "var(--c-text-2)" }}>Spécialité du jour</p>
               <p style={{ fontSize: 11.5, color: "var(--c-text-4)", marginTop: 1 }}>Mise en avant sur votre carte</p>
             </div>
-            {/* Visual switch (non-interactive — the row handles the click) */}
-            <div style={{ width: 44, height: 26, borderRadius: 999, flexShrink: 0, background: special ? "var(--c-accent)" : "var(--c-line-2)", position: "relative", transition: "background 0.22s ease", boxShadow: special ? "0 0 12px rgba(176,114,66,0.35)" : "none" }}>
-              <div style={{ position: "absolute", top: 3, left: special ? 21 : 3, width: 20, height: 20, borderRadius: "50%", background: "white", boxShadow: "0 1px 4px rgba(0,0,0,0.20)", transition: "left 0.22s cubic-bezier(0.34,1.56,0.64,1)" }} />
+            <div style={{ width: 44, height: 26, borderRadius: 999, flexShrink: 0, background: special ? "var(--c-accent)" : "var(--c-line-2)", position: "relative", transition: "background 0.22s ease" }}>
+              <div style={{ position: "absolute", top: 3, left: special ? 21 : 3, width: 20, height: 20, borderRadius: "50%", background: "white", boxShadow: "0 1px 4px rgba(0,0,0,0.20)", transition: "left 0.22s" }} />
             </div>
           </div>
 
           <button
-            onClick={() => { if (name && price && catId) { onSave({ id: item?.id ?? uid(), name, description: desc, price, available: avail, special }, catId); }}}
-            style={{ width: "100%", padding: "13px 0", borderRadius: 14, background: "linear-gradient(135deg, var(--c-accent) 0%, #C8622A 100%)", color: "white", fontSize: 15, fontWeight: 800, border: "none", cursor: "pointer", boxShadow: "0 6px 20px rgba(176,114,66,0.35)", letterSpacing: "-0.01em" }}
+            disabled={busy}
+            onClick={() => { if (name && price && catId) onSave({ id: item?.id, name, description: desc, price: Number(price), available: avail, special }, catId); }}
+            style={{ width: "100%", padding: "13px 0", borderRadius: 14, background: "linear-gradient(135deg, var(--c-accent) 0%, #C8622A 100%)", color: "white", fontSize: 15, fontWeight: 800, border: "none", cursor: "pointer", boxShadow: "0 6px 20px rgba(176,114,66,0.35)" }}
           >
-            {item?.id ? "Enregistrer" : "Ajouter le plat"}
+            {busy ? "Enregistrement…" : item ? "Enregistrer" : "Ajouter le plat"}
           </button>
         </div>
       </div>
     </div>
   );
 }
+const labelSt: React.CSSProperties = { display: "block", fontSize: 11, fontWeight: 700, color: "var(--c-text-3)", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 6 };
 
 /* ══ MAIN ══════════════════════════════════════════════════ */
 export default function MenuPage() {
-  const [cats, setCats]           = useState<Category[]>(INITIAL);
-  const [activeId, setActiveId]   = useState(INITIAL[0].id);
-  const [modal, setModal]         = useState<{ item?: Partial<Item>; catId: string } | null>(null);
-  const [newCat, setNewCat]       = useState({ name: "", emoji: "🍽️" });
+  const { restaurant, loading: rLoading } = useRestaurant();
+  const rid = restaurant?.id;
+
+  const [cats, setCats]     = useState<MenuCat[]>([]);
+  const [items, setItems]   = useState<MenuDish[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [activeId, setActiveId] = useState("");
+  const [modal, setModal]   = useState<{ item?: MenuDish; catId: string } | null>(null);
+  const [busy, setBusy]     = useState(false);
+  const [newCat, setNewCat] = useState({ name: "", emoji: "🍽️" });
   const [addingCat, setAddingCat] = useState(false);
 
-  const active = cats.find((c) => c.id === activeId) ?? cats[0];
-  const totalDishes = cats.reduce((n, c) => n + c.items.length, 0);
+  useEffect(() => {
+    if (!rid) { if (!rLoading) setLoading(false); return; }
+    setLoading(true);
+    fetchMenu(rid).then(({ categories, items }) => {
+      setCats(categories); setItems(items);
+      setActiveId((a) => a || categories[0]?.id || "");
+      setLoading(false);
+    }).catch(() => setLoading(false));
+  }, [rid, rLoading]);
 
-  function saveItem(targetCatId: string, item: Item) {
-    setCats((cs) => {
-      // Remove this item from any category it may currently live in…
-      const cleaned = cs.map((c) => ({ ...c, items: c.items.filter((i) => i.id !== item.id) }));
-      // …then place it in the chosen category (handles create, edit and move)
-      return cleaned.map((c) => c.id === targetCatId ? { ...c, items: [...c.items, item] } : c);
-    });
-    setActiveId(targetCatId);
-    setModal(null);
+  const active = cats.find((c) => c.id === activeId) ?? cats[0];
+  const activeItems = active
+    ? items.filter((i) => i.categoryId === active.id).sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+    : [];
+  const totalDishes = items.length;
+
+  // Move a dish up/down within its category (persists new order)
+  function moveItem(itemId: string, dir: -1 | 1) {
+    if (!rid || !active) return;
+    const idx = activeItems.findIndex((i) => i.id === itemId);
+    const j = idx + dir;
+    if (j < 0 || j >= activeItems.length) return;
+    const arr = [...activeItems];
+    [arr[idx], arr[j]] = [arr[j], arr[idx]];
+    const orderedIds = arr.map((i) => i.id);
+    setItems((prev) => prev.map((i) => {
+      if (i.categoryId !== active.id) return i;
+      const k = orderedIds.indexOf(i.id);
+      return k >= 0 ? { ...i, order: k } : i;
+    }));
+    reorderItems(rid, orderedIds);
   }
-  function toggleAvail(catId: string, itemId: string) {
-    setCats((cs) => cs.map((c) => c.id === catId ? { ...c, items: c.items.map((i) => i.id === itemId ? { ...i, available: !i.available } : i) } : c));
+
+  // Move a category up/down (persists new order)
+  function moveCat(catId: string, dir: -1 | 1) {
+    if (!rid) return;
+    const sorted = [...cats].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+    const idx = sorted.findIndex((c) => c.id === catId);
+    const j = idx + dir;
+    if (j < 0 || j >= sorted.length) return;
+    [sorted[idx], sorted[j]] = [sorted[j], sorted[idx]];
+    const orderedIds = sorted.map((c) => c.id);
+    setCats(sorted.map((c, k) => ({ ...c, order: k })));
+    reorderCategories(rid, orderedIds);
   }
-  function toggleSpecial(catId: string, itemId: string) {
-    setCats((cs) => cs.map((c) => c.id === catId ? { ...c, items: c.items.map((i) => i.id === itemId ? { ...i, special: !i.special } : i) } : c));
+
+  async function saveItem(data: ItemDraft, catId: string) {
+    if (!rid) return;
+    setBusy(true);
+    try {
+      if (data.id) {
+        await updateItem(rid, data.id, { categoryId: catId, name: data.name, description: data.description, price: data.price, available: data.available, special: data.special });
+        setItems((prev) => prev.map((i) => i.id === data.id ? { ...i, categoryId: catId, name: data.name, description: data.description, price: data.price, available: data.available, special: data.special } : i));
+      } else {
+        const order = items.filter((i) => i.categoryId === catId).length;
+        const id = await addItem(rid, { categoryId: catId, name: data.name, description: data.description, price: data.price, available: data.available, special: data.special, tags: [], order });
+        setItems((prev) => [...prev, { id, categoryId: catId, name: data.name, description: data.description, price: data.price, available: data.available, special: data.special, tags: [], order }]);
+      }
+      setActiveId(catId);
+      setModal(null);
+    } finally { setBusy(false); }
   }
-  function delItem(catId: string, itemId: string) {
-    setCats((cs) => cs.map((c) => c.id === catId ? { ...c, items: c.items.filter((i) => i.id !== itemId) } : c));
+
+  async function toggleAvail(itemId: string) {
+    if (!rid) return;
+    const it = items.find((i) => i.id === itemId); if (!it) return;
+    setItems((prev) => prev.map((i) => i.id === itemId ? { ...i, available: !i.available } : i));
+    await updateItem(rid, itemId, { available: !it.available });
   }
-  function addCat() {
-    if (!newCat.name.trim()) return;
-    const cat: Category = { id: uid(), emoji: newCat.emoji, name: newCat.name.trim(), items: [] };
-    setCats((c) => [...c, cat]);
-    setActiveId(cat.id);
+  async function toggleSpecial(itemId: string) {
+    if (!rid) return;
+    const it = items.find((i) => i.id === itemId); if (!it) return;
+    setItems((prev) => prev.map((i) => i.id === itemId ? { ...i, special: !i.special } : i));
+    await updateItem(rid, itemId, { special: !it.special });
+  }
+  async function removeItem(itemId: string) {
+    if (!rid) return;
+    setItems((prev) => prev.filter((i) => i.id !== itemId));
+    await deleteItem(rid, itemId);
+  }
+  async function addCat() {
+    if (!rid || !newCat.name.trim()) return;
+    const id = await addCategory(rid, { name: newCat.name.trim(), emoji: newCat.emoji, order: cats.length });
+    setCats((c) => [...c, { id, name: newCat.name.trim(), emoji: newCat.emoji, order: cats.length }]);
+    setActiveId(id);
     setNewCat({ name: "", emoji: "🍽️" });
     setAddingCat(false);
   }
-  function delCat(id: string) {
-    setCats((cs) => {
-      const next = cs.filter((c) => c.id !== id);
-      if (activeId === id) setActiveId(next[0]?.id ?? "");
-      return next;
-    });
+  async function removeCat(catId: string) {
+    if (!rid) return;
+    setCats((prev) => { const next = prev.filter((c) => c.id !== catId); if (activeId === catId) setActiveId(next[0]?.id ?? ""); return next; });
+    setItems((prev) => prev.filter((i) => i.categoryId !== catId));
+    await deleteCategory(rid, catId);
   }
+
+  const showLoading = rLoading || loading;
 
   return (
     <div style={{ minHeight: "100dvh", background: "var(--c-bg)" }}>
-
-      {/* ── Header ─────────────────────────────────────── */}
+      {/* Header */}
       <div style={{ background: "linear-gradient(120deg, #1C1410 0%, #2D1A0A 100%)", padding: "clamp(1.5rem,3vw,2.5rem) clamp(1.25rem,4vw,2.5rem) 3.25rem", position: "relative", overflow: "hidden" }}>
         <div style={{ position: "absolute", top: -40, right: -40, width: 200, height: 200, borderRadius: "50%", background: "radial-gradient(circle, rgba(245,166,35,0.15) 0%, transparent 70%)", pointerEvents: "none" }} />
         <div style={{ maxWidth: 980, margin: "0 auto", position: "relative" }}>
@@ -256,138 +250,126 @@ export default function MenuPage() {
       </div>
 
       <div style={{ maxWidth: 980, margin: "0 auto", padding: "0 clamp(1.25rem,4vw,2.5rem)", marginTop: -24 }}>
+        {showLoading ? (
+          <div style={{ padding: "4rem", textAlign: "center", color: "var(--c-text-4)", fontWeight: 600 }}>Chargement du menu…</div>
+        ) : (
+          <>
+            {/* Tip */}
+            <div className="anim-fade-up" style={{ display: "flex", gap: 10, padding: "12px 16px", borderRadius: 14, background: "var(--c-surface)", border: "1px solid var(--c-line)", boxShadow: "var(--s-sm)", marginBottom: 20 }}>
+              <span style={{ fontSize: 15 }}>💡</span>
+              <p style={{ fontSize: 13, color: "var(--c-text-2)", lineHeight: 1.5 }}>
+                <strong>Astuce :</strong> si un plat est épuisé, utilisez le bouton <strong>ON/OFF</strong> — il s'affiche « Indisponible » côté client mais reste dans votre carte.
+              </p>
+            </div>
 
-        {/* Tip */}
-        <div className="anim-fade-up" style={{ display: "flex", gap: 10, padding: "12px 16px", borderRadius: 14, background: "var(--c-surface)", border: "1px solid var(--c-line)", boxShadow: "var(--s-sm)", marginBottom: 20 }}>
-          <span style={{ fontSize: 15 }}>💡</span>
-          <p style={{ fontSize: 13, color: "var(--c-text-2)", lineHeight: 1.5 }}>
-            <strong>Astuce :</strong> si un plat est épuisé, utilisez le bouton <strong>ON/OFF</strong> — il s'affiche « Indisponible » côté client mais reste dans votre carte.
-          </p>
-        </div>
+            <div className="menu-cols anim-fade-up">
+              {/* Left: CATEGORIES */}
+              <aside className="menu-side">
+                <div style={{ background: "var(--c-surface)", borderRadius: 18, border: "1px solid var(--c-line)", boxShadow: "var(--s-xs)", padding: 10 }}>
+                  <p className="menu-cat-header" style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.12em", color: "var(--c-text-4)", padding: "8px 10px 10px" }}>Catégories</p>
 
-        {/* ── Two columns ────────────────────────────────── */}
-        <div className="menu-cols anim-fade-up">
-
-          {/* Left: CATEGORIES */}
-          <aside className="menu-side">
-            <div style={{ background: "var(--c-surface)", borderRadius: 18, border: "1px solid var(--c-line)", boxShadow: "var(--s-xs)", padding: 10 }}>
-              <p className="menu-cat-header" style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.12em", color: "var(--c-text-4)", padding: "8px 10px 10px" }}>Catégories</p>
-
-              <div className="menu-catlist">
-                {cats.map((cat) => {
-                  const on = cat.id === activeId;
-                  return (
-                    <div key={cat.id} style={{ display: "flex", alignItems: "center", gap: 4, flexShrink: 0 }}>
-                      <button
-                        onClick={() => setActiveId(cat.id)}
-                        style={{
-                          flex: 1, display: "flex", alignItems: "center", gap: 10,
-                          padding: "10px 12px", borderRadius: 12, cursor: "pointer", textAlign: "left",
-                          border: `1px solid ${on ? "var(--c-accent-subtle)" : "transparent"}`,
-                          background: on ? "var(--c-accent-faint)" : "transparent",
-                          transition: "all 0.15s ease", whiteSpace: "nowrap",
-                        }}
-                      >
-                        <span style={{ fontSize: 16 }}>{cat.emoji}</span>
-                        <span style={{ flex: 1, fontSize: 13.5, fontWeight: on ? 800 : 600, color: on ? "var(--c-accent)" : "var(--c-text-2)" }}>{cat.name}</span>
-                        <span className="menu-catcount" style={{ fontSize: 11, fontWeight: 700, padding: "1px 7px", borderRadius: 999, background: on ? "var(--c-accent)" : "var(--c-tint)", color: on ? "white" : "var(--c-text-4)" }}>{cat.items.length}</span>
-                      </button>
-                      {on && cats.length > 1 && (
-                        <button onClick={() => delCat(cat.id)} title="Supprimer la catégorie" style={{ width: 30, height: 30, borderRadius: 9, flexShrink: 0, background: "#FEE2E2", border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                          <Trash2 size={12} style={{ color: "#E05C4A" }} />
-                        </button>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-
-              {/* Add category */}
-              <div style={{ marginTop: 8, paddingTop: 8, borderTop: "1px solid var(--c-line)" }}>
-                {addingCat ? (
-                  <div style={{ display: "flex", flexDirection: "column", gap: 8, padding: 4 }}>
-                    <div style={{ display: "flex", gap: 6 }}>
-                      <select value={newCat.emoji} onChange={(e) => setNewCat((n) => ({ ...n, emoji: e.target.value }))}
-                        style={{ padding: "9px 6px", borderRadius: 10, border: "1.5px solid var(--c-line)", background: "var(--c-surface)", fontSize: 16, cursor: "pointer", outline: "none" }}>
-                        {EMOJIS.map((e) => <option key={e} value={e}>{e}</option>)}
-                      </select>
-                      <input autoFocus value={newCat.name} onChange={(e) => setNewCat((n) => ({ ...n, name: e.target.value }))} onKeyDown={(e) => e.key === "Enter" && addCat()}
-                        placeholder="Nom de la catégorie"
-                        style={{ flex: 1, minWidth: 0, padding: "9px 12px", borderRadius: 10, border: "1.5px solid var(--c-accent)", background: "var(--c-surface)", fontSize: 13, color: "var(--c-text)", outline: "none", fontFamily: "inherit" }} />
-                    </div>
-                    <div style={{ display: "flex", gap: 6 }}>
-                      <button onClick={addCat} style={{ flex: 1, padding: "9px 0", borderRadius: 10, background: "var(--c-accent)", color: "white", border: "none", cursor: "pointer", fontSize: 13, fontWeight: 700 }}>Ajouter</button>
-                      <button onClick={() => { setAddingCat(false); setNewCat({ name: "", emoji: "🍽️" }); }} style={{ padding: "9px 12px", borderRadius: 10, background: "var(--c-tint)", border: "1px solid var(--c-line)", cursor: "pointer", display: "flex", alignItems: "center" }}>
-                        <X size={13} style={{ color: "var(--c-text-3)" }} />
-                      </button>
-                    </div>
+                  <div className="menu-catlist">
+                    {[...cats].sort((a, b) => (a.order ?? 0) - (b.order ?? 0)).map((cat, ci, arr) => {
+                      const on = cat.id === activeId;
+                      return (
+                        <div key={cat.id} style={{ display: "flex", alignItems: "center", gap: 4, flexShrink: 0 }}>
+                          <button onClick={() => setActiveId(cat.id)}
+                            style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", borderRadius: 12, cursor: "pointer", textAlign: "left", border: `1px solid ${on ? "var(--c-accent-subtle)" : "transparent"}`, background: on ? "var(--c-accent-faint)" : "transparent", transition: "all 0.15s ease" }}>
+                            <span style={{ fontSize: 16, flexShrink: 0 }}>{cat.emoji}</span>
+                            <span style={{ flex: 1, minWidth: 0, fontSize: 13.5, fontWeight: on ? 800 : 600, color: on ? "var(--c-accent)" : "var(--c-text-2)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{cat.name}</span>
+                            <span className="menu-catcount" style={{ fontSize: 11, fontWeight: 700, padding: "1px 7px", borderRadius: 999, background: on ? "var(--c-accent)" : "var(--c-tint)", color: on ? "white" : "var(--c-text-4)", flexShrink: 0 }}>{items.filter((i) => i.categoryId === cat.id).length}</span>
+                          </button>
+                          {on && (
+                            <>
+                              <ReorderCtl onUp={() => moveCat(cat.id, -1)} onDown={() => moveCat(cat.id, 1)} isFirst={ci === 0} isLast={ci === arr.length - 1} dark />
+                              <button onClick={() => removeCat(cat.id)} title="Supprimer la catégorie" style={{ width: 28, height: 28, borderRadius: 8, flexShrink: 0, background: "#FEE2E2", border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                                <Trash2 size={12} style={{ color: "#E05C4A" }} />
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
-                ) : (
-                  <button
-                    onClick={() => setAddingCat(true)}
-                    style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 7, padding: "10px 12px", borderRadius: 12, border: "1.5px dashed var(--c-line-2)", background: "transparent", fontSize: 13, fontWeight: 700, color: "var(--c-accent)", cursor: "pointer", transition: "all 0.15s ease" }}
-                    onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.background = "var(--c-accent-faint)"; (e.currentTarget as HTMLElement).style.borderColor = "var(--c-accent)"; }}
-                    onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.background = "transparent"; (e.currentTarget as HTMLElement).style.borderColor = "var(--c-line-2)"; }}
-                  >
-                    <Plus size={14} /> Ajouter une catégorie
-                  </button>
-                )}
+
+                  {/* Add category */}
+                  <div style={{ marginTop: 8, paddingTop: 8, borderTop: "1px solid var(--c-line)" }}>
+                    {addingCat ? (
+                      <div style={{ display: "flex", flexDirection: "column", gap: 8, padding: 4 }}>
+                        <div style={{ display: "flex", gap: 6 }}>
+                          <select value={newCat.emoji} onChange={(e) => setNewCat((n) => ({ ...n, emoji: e.target.value }))}
+                            style={{ padding: "9px 6px", borderRadius: 10, border: "1.5px solid var(--c-line)", background: "var(--c-surface)", fontSize: 16, cursor: "pointer", outline: "none" }}>
+                            {EMOJIS.map((e) => <option key={e} value={e}>{e}</option>)}
+                          </select>
+                          <input autoFocus value={newCat.name} onChange={(e) => setNewCat((n) => ({ ...n, name: e.target.value }))} onKeyDown={(e) => e.key === "Enter" && addCat()}
+                            placeholder="Nom de la catégorie" style={{ flex: 1, minWidth: 0, padding: "9px 12px", borderRadius: 10, border: "1.5px solid var(--c-accent)", background: "var(--c-surface)", fontSize: 13, color: "var(--c-text)", outline: "none", fontFamily: "inherit" }} />
+                        </div>
+                        <div style={{ display: "flex", gap: 6 }}>
+                          <button onClick={addCat} style={{ flex: 1, padding: "9px 0", borderRadius: 10, background: "var(--c-accent)", color: "white", border: "none", cursor: "pointer", fontSize: 13, fontWeight: 700 }}>Ajouter</button>
+                          <button onClick={() => { setAddingCat(false); setNewCat({ name: "", emoji: "🍽️" }); }} style={{ padding: "9px 12px", borderRadius: 10, background: "var(--c-tint)", border: "1px solid var(--c-line)", cursor: "pointer", display: "flex", alignItems: "center" }}>
+                            <X size={13} style={{ color: "var(--c-text-3)" }} />
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <button onClick={() => setAddingCat(true)}
+                        style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 7, padding: "10px 12px", borderRadius: 12, border: "1.5px dashed var(--c-line-2)", background: "transparent", fontSize: 13, fontWeight: 700, color: "var(--c-accent)", cursor: "pointer" }}>
+                        <Plus size={14} /> Ajouter une catégorie
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </aside>
+
+              {/* Right: DISHES */}
+              <div>
+                {cats.length === 0 ? (
+                  <div style={{ textAlign: "center", padding: "5rem 2rem", borderRadius: 20, border: "2px dashed var(--c-line-2)", background: "var(--c-tint)" }}>
+                    <p style={{ fontSize: 44, marginBottom: 14 }}>📋</p>
+                    <p style={{ fontWeight: 700, fontSize: 16, color: "var(--c-text)", marginBottom: 8 }}>Commencez votre carte</p>
+                    <p style={{ fontSize: 13, color: "var(--c-text-4)" }}>Ajoutez une catégorie à gauche pour commencer</p>
+                  </div>
+                ) : active ? (
+                  <>
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 16, flexWrap: "wrap" }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                        <span style={{ fontSize: 22 }}>{active.emoji}</span>
+                        <h2 style={{ fontWeight: 800, fontSize: "clamp(1.2rem,3vw,1.5rem)", color: "var(--c-text)", letterSpacing: "-0.02em" }}>{active.name}</h2>
+                        <span style={{ fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: 999, background: "var(--c-tint)", color: "var(--c-text-4)" }}>{activeItems.length}</span>
+                      </div>
+                      <button onClick={() => setModal({ catId: active.id })} style={{ display: "flex", alignItems: "center", gap: 7, padding: "9px 18px", borderRadius: 999, background: "var(--c-accent)", color: "white", fontSize: 13, fontWeight: 700, border: "none", cursor: "pointer", boxShadow: "0 4px 14px rgba(176,114,66,0.30)" }}>
+                        <Plus size={15} /> Ajouter un plat
+                      </button>
+                    </div>
+
+                    {activeItems.length === 0 ? (
+                      <div style={{ textAlign: "center", padding: "4rem 2rem", borderRadius: 20, border: "2px dashed var(--c-line-2)", background: "var(--c-tint)" }}>
+                        <span style={{ fontSize: 44, display: "block", marginBottom: 14 }}>{active.emoji}</span>
+                        <p style={{ fontWeight: 700, fontSize: 16, color: "var(--c-text)", marginBottom: 8 }}>Aucun plat dans « {active.name} »</p>
+                        <button onClick={() => setModal({ catId: active.id })} style={{ marginTop: 8, display: "inline-flex", alignItems: "center", gap: 8, padding: "11px 22px", borderRadius: 999, background: "var(--c-accent)", color: "white", fontSize: 14, fontWeight: 700, border: "none", cursor: "pointer" }}>
+                          <Plus size={15} /> Ajouter un plat
+                        </button>
+                      </div>
+                    ) : (
+                      <div style={{ background: "var(--c-surface)", borderRadius: 18, border: "1px solid var(--c-line)", boxShadow: "var(--s-xs)", overflow: "hidden" }}>
+                        {activeItems.map((item, i) => (
+                          <DishRow key={item.id} item={item} first={i === 0} last={i === activeItems.length - 1}
+                            onEdit={() => setModal({ item, catId: item.categoryId })}
+                            onDelete={() => removeItem(item.id)}
+                            onToggle={() => toggleAvail(item.id)}
+                            onToggleSpecial={() => toggleSpecial(item.id)}
+                            onMoveUp={() => moveItem(item.id, -1)}
+                            onMoveDown={() => moveItem(item.id, 1)}
+                          />
+                        ))}
+                      </div>
+                    )}
+                  </>
+                ) : null}
               </div>
             </div>
-          </aside>
-
-          {/* Right: DISHES */}
-          <div>
-            {active ? (
-              <>
-                {/* Category header + add dish */}
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 16, flexWrap: "wrap" }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                    <span style={{ fontSize: 22 }}>{active.emoji}</span>
-                    <h2 style={{ fontWeight: 800, fontSize: "clamp(1.2rem,3vw,1.5rem)", color: "var(--c-text)", letterSpacing: "-0.02em" }}>{active.name}</h2>
-                    <span style={{ fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: 999, background: "var(--c-tint)", color: "var(--c-text-4)" }}>{active.items.length}</span>
-                  </div>
-                  <button
-                    onClick={() => setModal({ catId: active.id })}
-                    style={{ display: "flex", alignItems: "center", gap: 7, padding: "9px 18px", borderRadius: 999, background: "var(--c-accent)", color: "white", fontSize: 13, fontWeight: 700, border: "none", cursor: "pointer", boxShadow: "0 4px 14px rgba(176,114,66,0.30)" }}
-                  >
-                    <Plus size={15} /> Ajouter un plat
-                  </button>
-                </div>
-
-                {/* Dishes */}
-                {active.items.length === 0 ? (
-                  <div style={{ textAlign: "center", padding: "4rem 2rem", borderRadius: 20, border: "2px dashed var(--c-line-2)", background: "var(--c-tint)" }}>
-                    <span style={{ fontSize: 44, display: "block", marginBottom: 14 }}>{active.emoji}</span>
-                    <p style={{ fontWeight: 700, fontSize: 16, color: "var(--c-text)", marginBottom: 8 }}>Aucun plat dans « {active.name} »</p>
-                    <p style={{ fontSize: 13, color: "var(--c-text-4)", marginBottom: 22 }}>Ajoutez votre premier plat pour commencer</p>
-                    <button onClick={() => setModal({ catId: active.id })} style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "11px 22px", borderRadius: 999, background: "var(--c-accent)", color: "white", fontSize: 14, fontWeight: 700, border: "none", cursor: "pointer" }}>
-                      <Plus size={15} /> Ajouter un plat
-                    </button>
-                  </div>
-                ) : (
-                  <div style={{ background: "var(--c-surface)", borderRadius: 18, border: "1px solid var(--c-line)", boxShadow: "var(--s-xs)", overflow: "hidden" }}>
-                    {active.items.map((item, i) => (
-                      <DishRow
-                        key={item.id} item={item} first={i === 0}
-                        onEdit={() => setModal({ item, catId: active.id })}
-                        onDelete={() => delItem(active.id, item.id)}
-                        onToggle={() => toggleAvail(active.id, item.id)}
-                        onToggleSpecial={() => toggleSpecial(active.id, item.id)}
-                      />
-                    ))}
-                  </div>
-                )}
-              </>
-            ) : (
-              <div style={{ textAlign: "center", padding: "5rem 2rem", borderRadius: 20, border: "2px dashed var(--c-line-2)", background: "var(--c-tint)" }}>
-                <p style={{ fontSize: 44, marginBottom: 14 }}>📋</p>
-                <p style={{ fontWeight: 700, fontSize: 16, color: "var(--c-text)", marginBottom: 8 }}>Aucune catégorie</p>
-                <p style={{ fontSize: 13, color: "var(--c-text-4)" }}>Ajoutez une catégorie à gauche pour commencer</p>
-              </div>
-            )}
-          </div>
-        </div>
+          </>
+        )}
       </div>
 
       <div style={{ height: "4rem" }} />
@@ -397,7 +379,8 @@ export default function MenuPage() {
           item={modal.item}
           categories={cats}
           initialCatId={modal.catId || cats[0]?.id || ""}
-          onSave={(item, catId) => saveItem(catId, item)}
+          busy={busy}
+          onSave={saveItem}
           onClose={() => setModal(null)}
         />
       )}
@@ -405,22 +388,42 @@ export default function MenuPage() {
   );
 }
 
+/* ── Reorder control (stacked ↑ / ↓) ──────────────────────── */
+function ReorderCtl({ onUp, onDown, isFirst, isLast, dark = false }: {
+  onUp: () => void; onDown: () => void; isFirst: boolean; isLast: boolean; dark?: boolean;
+}) {
+  const base = (disabled: boolean): React.CSSProperties => ({
+    width: 20, height: 15, display: "flex", alignItems: "center", justifyContent: "center",
+    border: "none", background: "transparent", cursor: disabled ? "default" : "pointer",
+    color: dark ? "var(--c-text-4)" : "var(--c-text-4)",
+    opacity: disabled ? 0.25 : 1, padding: 0, borderRadius: 4, transition: "color 0.12s ease",
+  });
+  return (
+    <div style={{ display: "flex", flexDirection: "column", flexShrink: 0 }}>
+      <button aria-label="Monter" disabled={isFirst} onClick={onUp} style={base(isFirst)}
+        onMouseEnter={(e) => { if (!isFirst) (e.currentTarget as HTMLElement).style.color = "var(--c-accent)"; }}
+        onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.color = "var(--c-text-4)")}>
+        <ChevronUp size={14} />
+      </button>
+      <button aria-label="Descendre" disabled={isLast} onClick={onDown} style={base(isLast)}
+        onMouseEnter={(e) => { if (!isLast) (e.currentTarget as HTMLElement).style.color = "var(--c-accent)"; }}
+        onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.color = "var(--c-text-4)")}>
+        <ChevronDown size={14} />
+      </button>
+    </div>
+  );
+}
+
 /* ── Dish row (admin) ─────────────────────────────────────── */
-function DishRow({ item, first, onEdit, onDelete, onToggle, onToggleSpecial }: {
-  item: Item; first: boolean;
+function DishRow({ item, first, last, onEdit, onDelete, onToggle, onToggleSpecial, onMoveUp, onMoveDown }: {
+  item: MenuDish; first: boolean; last: boolean;
   onEdit: () => void; onDelete: () => void; onToggle: () => void; onToggleSpecial: () => void;
+  onMoveUp: () => void; onMoveDown: () => void;
 }) {
   const unavailable = !item.available;
   return (
-    <div
-      style={{
-        display: "flex", alignItems: "center", gap: 14,
-        padding: "14px 16px",
-        borderTop: first ? "none" : "1px solid var(--c-line)",
-        opacity: unavailable ? 0.6 : 1,
-      }}
-    >
-      {/* Thumbnail */}
+    <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 16px", borderTop: first ? "none" : "1px solid var(--c-line)", opacity: unavailable ? 0.6 : 1 }}>
+      <ReorderCtl onUp={onMoveUp} onDown={onMoveDown} isFirst={first} isLast={last} />
       <div style={{ width: 60, height: 60, borderRadius: 14, flexShrink: 0, background: "linear-gradient(135deg, var(--c-tint) 0%, var(--c-tint-2) 100%)", display: "flex", alignItems: "center", justifyContent: "center", position: "relative" }}>
         <ImageIcon size={20} style={{ color: "var(--c-text-4)", opacity: 0.6 }} />
         {item.special && (
@@ -429,8 +432,6 @@ function DishRow({ item, first, onEdit, onDelete, onToggle, onToggleSpecial }: {
           </div>
         )}
       </div>
-
-      {/* Name + description */}
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 3 }}>
           <span style={{ fontWeight: 700, fontSize: 14.5, color: "var(--c-text)", letterSpacing: "-0.01em" }}>{item.name}</span>
@@ -448,8 +449,6 @@ function DishRow({ item, first, onEdit, onDelete, onToggle, onToggleSpecial }: {
         )}
         <p style={{ fontWeight: 800, fontSize: 14, color: unavailable ? "var(--c-text-4)" : "var(--c-accent)", marginTop: 4, textDecoration: unavailable ? "line-through" : "none" }}>{xof(item.price)}</p>
       </div>
-
-      {/* Admin controls */}
       <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
         <button onClick={onToggleSpecial} title={item.special ? "Retirer des plats du jour" : "Marquer plat du jour"} style={{ width: 34, height: 34, borderRadius: 10, background: item.special ? "var(--c-accent-faint)" : "var(--c-tint)", border: `1px solid ${item.special ? "var(--c-accent-subtle)" : "var(--c-line)"}`, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>
           <Star size={13} fill={item.special ? "var(--c-accent)" : "none"} style={{ color: item.special ? "var(--c-accent)" : "var(--c-text-4)" }} />

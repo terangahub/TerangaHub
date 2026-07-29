@@ -19,7 +19,7 @@ Ce document liste **tout ce que le backend doit couvrir** pour la partie restaur
 ## Ordre d'implémentation
 1. [x] DB + Auth (connexion restaurateur réelle) — **Firebase**
 2. [~] Profil restaurant (éditer la fiche) — **dashboard fait ; lecture publique à venir**
-3. [ ] Menu (catégories + plats) + page publique `/[slug]/menu`
+3. [x] Menu (catégories + plats) + page publique `/[slug]/menu` — **Firestore**
 4. [ ] Horaires
 5. [ ] Photos (stockage de fichiers)
 6. [ ] Événements & annonces
@@ -230,7 +230,8 @@ Page : « QR Code menu » (à créer dans le dashboard)
   - Créer la base **Firestore** (mode production)
   - Coller les **Security Rules** (voir plus bas)
 
-### Firestore Security Rules (à coller dans la console)
+### Firestore Security Rules (à coller/mettre à jour dans la console)
+> ⚠️ Mis à jour à l'étape 3 pour couvrir les sous-collections `categories` et `items`.
 ```
 rules_version = '2';
 service cloud.firestore {
@@ -240,10 +241,17 @@ service cloud.firestore {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }
     // Restaurants : lecture publique, écriture réservée au propriétaire
-    match /restaurants/{id} {
+    match /restaurants/{rid} {
       allow read: if true;
       allow create: if request.auth != null && request.resource.data.ownerId == request.auth.uid;
       allow update, delete: if request.auth != null && resource.data.ownerId == request.auth.uid;
+
+      // Sous-collections (menu : categories, items — et plus tard hours, events, photos)
+      match /{document=**} {
+        allow read: if true;
+        allow write: if request.auth != null &&
+          get(/databases/$(database)/documents/restaurants/$(rid)).data.ownerId == request.auth.uid;
+      }
     }
   }
 }
