@@ -20,7 +20,7 @@ Ce document liste **tout ce que le backend doit couvrir** pour la partie restaur
 1. [x] DB + Auth (connexion restaurateur réelle) — **Firebase**
 2. [~] Profil restaurant (éditer la fiche) — **dashboard fait ; lecture publique à venir**
 3. [x] Menu (catégories + plats) + page publique `/[slug]/menu` — **Firestore**
-4. [ ] Horaires
+4. [x] Horaires — **Firestore (sur le doc restaurant)**
 5. [ ] Photos (stockage de fichiers)
 6. [ ] Événements & annonces
 7. [ ] Avis + Statistiques
@@ -113,9 +113,11 @@ Page : `/dashboard/hours`
 - `id`, `restaurantId`, `date`, `label`, `closed`, `from`, `to`
 
 **À faire**
-- [ ] Sauvegarder les horaires hebdo
-- [ ] CRUD des jours exceptionnels
-- [ ] (Optionnel) calcul « ouvert/fermé maintenant » côté serveur
+- [x] Sauvegarder les horaires hebdo (`hours` map sur le doc restaurant)
+- [x] CRUD des jours exceptionnels (`specialHours` array sur le doc restaurant)
+- [x] Calcul « ouvert/fermé maintenant » (`lib/hours.ts` → `getHoursStatusFr`, gère pause + jours exceptionnels) affiché sur `/[slug]/menu`
+
+> Stockés directement sur le document `restaurants/{id}` (map + array) — un seul read suffit.
 
 **Endpoints**
 - `GET/PUT     /api/restaurants/:id/hours`

@@ -3,6 +3,7 @@ import { createContext, useContext, useEffect, useState, useCallback } from "rea
 import { doc, getDoc, updateDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "./firebase";
 import { useAuth } from "./auth-context";
+import type { WeeklyHours, SpecialDay } from "./hours";
 
 export interface RestaurantDoc {
   id: string;
@@ -22,6 +23,8 @@ export interface RestaurantDoc {
   priceLevel?: number;
   avgMealPrice?: number;
   tags?: string[];
+  hours?: WeeklyHours;
+  specialHours?: SpecialDay[];
   status?: "draft" | "published";
   approved?: boolean;
 }

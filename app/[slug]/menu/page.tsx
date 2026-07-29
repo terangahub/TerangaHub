@@ -5,6 +5,7 @@ import { ChevronLeft, Star, MapPin, Phone } from "lucide-react";
 import { getListingBySlug } from "@/lib/mock-data";
 import { getLiveStatusFr } from "@/lib/utils";
 import { getRestaurantBySlug, fetchMenu } from "@/lib/menu";
+import { getHoursStatusFr, type WeeklyHours, type SpecialDay } from "@/lib/hours";
 
 const xof = (n: number) =>
   new Intl.NumberFormat("fr-SN", { style: "currency", currency: "XOF", minimumFractionDigits: 0 }).format(n);
@@ -49,6 +50,8 @@ export default function FullMenuPage({ params }: { params: Promise<{ slug: strin
         const r = await getRestaurantBySlug(slug) as Record<string, unknown> | null;
         if (r) {
           const { categories, items } = await fetchMenu(r.id as string);
+          const weekly = r.hours as WeeklyHours | undefined;
+          const st = weekly ? getHoursStatusFr(weekly, (r.specialHours as SpecialDay[] | undefined) ?? []) : null;
           v = {
             name: (r.name as string) ?? "Restaurant",
             slug,
@@ -56,7 +59,8 @@ export default function FullMenuPage({ params }: { params: Promise<{ slug: strin
             rating: r.rating as number | undefined,
             reviewCount: r.reviewCount as number | undefined,
             phone: (r.phones as string[] | undefined)?.[0],
-            statusKnown: false,
+            open: st?.open,
+            statusKnown: !!st,
             menu: categories.map((c) => ({
               id: c.id, name: c.name,
               items: items.filter((i) => i.categoryId === c.id).map((i) => ({

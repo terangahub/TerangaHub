@@ -1,8 +1,10 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Save, Plus, X, Info, Calendar } from "lucide-react";
+import { useRestaurant } from "@/lib/restaurant-context";
+import { DEFAULT_HOURS, type DayKey, type DayConfig, type SpecialDay, type WeeklyHours } from "@/lib/hours";
 
-const DAYS = [
+const DAYS: { key: DayKey; label: string; short: string }[] = [
   { key: "monday",    label: "Lundi",    short: "Lun" },
   { key: "tuesday",   label: "Mardi",    short: "Mar" },
   { key: "wednesday", label: "Mercredi", short: "Mer" },
@@ -10,55 +12,59 @@ const DAYS = [
   { key: "friday",    label: "Vendredi", short: "Ven" },
   { key: "saturday",  label: "Samedi",   short: "Sam" },
   { key: "sunday",    label: "Dimanche", short: "Dim" },
-] as const;
+];
 
-type DayKey = typeof DAYS[number]["key"];
-
-type DayConfig = {
-  open: boolean;
-  from: string; to: string;
-  breakEnabled: boolean; breakFrom: string; breakTo: string;
-};
-
-type SpecialDay = { date: string; label: string; closed: boolean; from: string; to: string };
-
-const DEFAULT: Record<DayKey, DayConfig> = {
-  monday:    { open: true, from: "12:00", to: "22:30", breakEnabled: false, breakFrom: "15:00", breakTo: "18:00" },
-  tuesday:   { open: true, from: "12:00", to: "22:30", breakEnabled: false, breakFrom: "15:00", breakTo: "18:00" },
-  wednesday: { open: true, from: "12:00", to: "22:30", breakEnabled: false, breakFrom: "15:00", breakTo: "18:00" },
-  thursday:  { open: true, from: "12:00", to: "22:30", breakEnabled: false, breakFrom: "15:00", breakTo: "18:00" },
-  friday:    { open: true, from: "12:00", to: "23:00", breakEnabled: false, breakFrom: "15:00", breakTo: "18:00" },
-  saturday:  { open: true, from: "11:00", to: "23:00", breakEnabled: false, breakFrom: "15:00", breakTo: "18:00" },
-  sunday:    { open: true, from: "11:00", to: "21:00", breakEnabled: false, breakFrom: "15:00", breakTo: "18:00" },
-};
-
+/* Sélecteur d'heure 24h (deux menus HH : MM) — pas d'AM/PM. */
 function TimeInput({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const [h, m] = (value || "00:00").split(":");
+  const hours = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, "0"));
+  const minsBase = Array.from({ length: 12 }, (_, i) => String(i * 5).padStart(2, "0")); // 00,05,…,55
+  const mins = minsBase.includes(m) ? minsBase : [...minsBase, m].sort();
+
+  const selStyle: React.CSSProperties = {
+    appearance: "none", WebkitAppearance: "none", MozAppearance: "none",
+    border: "none", background: "transparent", outline: "none",
+    fontSize: 13, fontWeight: 700, color: "var(--c-text)", fontFamily: "inherit",
+    cursor: "pointer", padding: "0 2px", textAlign: "center",
+  };
+
   return (
-    <input
-      type="time" value={value} onChange={(e) => onChange(e.target.value)}
-      style={{
-        padding: "8px 10px", borderRadius: 10, border: "1.5px solid var(--c-line)",
-        background: "var(--c-surface)", fontSize: 13, fontWeight: 700,
-        color: "var(--c-text)", outline: "none", fontFamily: "inherit", width: 106,
-      }}
-      onFocus={(e) => (e.currentTarget.style.borderColor = "var(--c-accent)")}
-      onBlur={(e) => (e.currentTarget.style.borderColor = "var(--c-line)")}
-    />
+    <div style={{ display: "inline-flex", alignItems: "center", gap: 1, padding: "7px 10px", borderRadius: 10, border: "1.5px solid var(--c-line)", background: "var(--c-surface)" }}>
+      <select value={h} onChange={(e) => onChange(`${e.target.value}:${m}`)} style={selStyle} aria-label="Heures">
+        {hours.map((x) => <option key={x} value={x}>{x}</option>)}
+      </select>
+      <span style={{ fontWeight: 800, color: "var(--c-text-3)" }}>:</span>
+      <select value={m} onChange={(e) => onChange(`${h}:${e.target.value}`)} style={selStyle} aria-label="Minutes">
+        {mins.map((x) => <option key={x} value={x}>{x}</option>)}
+      </select>
+    </div>
   );
 }
 
 export default function HoursPage() {
-  const [hours, setHours]           = useState<Record<DayKey, DayConfig>>({ ...DEFAULT });
+  const { restaurant, loading: rLoading, update } = useRestaurant();
+  const [hours, setHours]           = useState<WeeklyHours>({ ...DEFAULT_HOURS });
   const [specials, setSpecials]     = useState<SpecialDay[]>([]);
   const [saved, setSaved]           = useState(false);
+  const [saving, setSaving]         = useState(false);
   const [addingSpecial, setAdding]  = useState(false);
   const [ns, setNs]                 = useState<SpecialDay>({ date: "", label: "", closed: false, from: "12:00", to: "22:00" });
+
+  useEffect(() => {
+    if (!restaurant) return;
+    setHours(restaurant.hours ? { ...DEFAULT_HOURS, ...restaurant.hours } : { ...DEFAULT_HOURS });
+    setSpecials(restaurant.specialHours ?? []);
+  }, [restaurant]);
 
   function upd(day: DayKey, patch: Partial<DayConfig>) {
     setHours((h) => ({ ...h, [day]: { ...h[day], ...patch } }));
     setSaved(false);
   }
-  function handleSave() { setSaved(true); setTimeout(() => setSaved(false), 2500); }
+  async function handleSave() {
+    setSaving(true);
+    await update({ hours, specialHours: specials });
+    setSaving(false); setSaved(true); setTimeout(() => setSaved(false), 2500);
+  }
   function addSpecial() {
     if (!ns.date) return;
     setSpecials((s) => [...s, { ...ns }]);
@@ -92,6 +98,7 @@ export default function HoursPage() {
             </div>
             <button
               onClick={handleSave}
+              disabled={saving || rLoading}
               style={{
                 display: "flex", alignItems: "center", gap: 8, padding: "10px 20px",
                 borderRadius: 999, fontSize: 13, fontWeight: 700, border: "none", cursor: "pointer",
@@ -100,7 +107,7 @@ export default function HoursPage() {
                 transition: "all 0.3s ease",
               }}
             >
-              <Save size={14} /> {saved ? "Enregistré ✓" : "Enregistrer"}
+              <Save size={14} /> {saving ? "Enregistrement…" : saved ? "Enregistré ✓" : "Enregistrer"}
             </button>
           </div>
         </div>
