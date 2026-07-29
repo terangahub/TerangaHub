@@ -1,13 +1,12 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Compass, Search, Heart, User } from "lucide-react";
+import { Compass, Search, User } from "lucide-react";
 
 const TABS = [
   { href: "/",       label: "Discover", icon: Compass, exact: true },
   { href: "/search", label: "Search",   icon: Search  },
-  { href: "/saved",  label: "Saved",    icon: Heart   },
-  { href: "/auth",   label: "Account",  icon: User    },
+  { href: "/auth",   label: "Pro",      icon: User    },
 ];
 
 export default function BottomTabBar() {

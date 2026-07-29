@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Search, MapPin, Heart, X, ChevronDown, Check } from "lucide-react";
+import { Search, MapPin, User, X, ChevronDown, Check } from "lucide-react";
 import { useState } from "react";
 
 const NAV = [
@@ -213,21 +213,13 @@ export default function TopNav() {
           )}
         </div>
 
-        {/* Saved */}
-        <Link href="/saved" aria-label="Favoris" style={iconBtn}
-          onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.background = "rgba(0,0,0,0.10)"; (e.currentTarget as HTMLElement).style.transform = "scale(1.08)"; }}
-          onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.background = "rgba(0,0,0,0.06)"; (e.currentTarget as HTMLElement).style.transform = "scale(1)"; }}
-        >
-          <Heart size={14} />
-        </Link>
-
-        {/* Profile */}
-        <Link href="/auth" aria-label="Mon compte" title="Mon compte"
-          style={{ width: 34, height: 34, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", background: "var(--c-accent)", color: "white", fontSize: 13, fontWeight: 700, flexShrink: 0, cursor: "pointer", boxShadow: "var(--s-sm)", transition: "transform 0.15s ease", textDecoration: "none" }}
+        {/* Espace restaurateur */}
+        <Link href="/auth" aria-label="Espace restaurateur" title="Espace restaurateur"
+          style={{ width: 34, height: 34, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", background: "var(--c-accent)", color: "white", flexShrink: 0, cursor: "pointer", boxShadow: "var(--s-sm)", transition: "transform 0.15s ease", textDecoration: "none" }}
           onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.transform = "scale(1.08)")}
           onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.transform = "scale(1)")}
         >
-          SD
+          <User size={15} />
         </Link>
       </div>
     </header>

@@ -3,13 +3,12 @@ import { notFound } from "next/navigation";
 import { use, useState, useEffect } from "react";
 import Link from "next/link";
 import {
-  Phone, MessageCircle, Globe, MapPin, Star, ChevronLeft, X,
+  Phone, MessageCircle, Globe, MapPin, ChevronLeft, X,
   Check, BadgeCheck, ChevronRight, UtensilsCrossed,
 } from "lucide-react";
 import { getListingBySlug } from "@/lib/mock-data";
-import { formatDistance, getDistanceKm, DAKAR_CENTER, getLiveStatusFr } from "@/lib/utils";
+import { getLiveStatusFr } from "@/lib/utils";
 import HoursTable from "@/components/listing/HoursTable";
-import ReviewList from "@/components/listing/ReviewList";
 
 const xof = (n: number) =>
   new Intl.NumberFormat("fr-SN", { style: "currency", currency: "XOF", minimumFractionDigits: 0 }).format(n);
@@ -64,7 +63,6 @@ export default function DetailPage({ params }: { params: Promise<{ slug: string 
 
   if (!listing || listing.category !== "restaurants") notFound();
 
-  const dist    = formatDistance(getDistanceKm(DAKAR_CENTER, listing.coordinates));
   const status  = getLiveStatusFr(listing.hours);
   const photos  = listing.photos;
   const heroImg = photos[heroIdx] ?? photos[0];
@@ -73,7 +71,6 @@ export default function DetailPage({ params }: { params: Promise<{ slug: string 
   // Section tabs — Menu lives in its own full page (via "Voir le menu" button)
   const tabs: { id: string; label: string }[] = [
     { id: "hours",  label: "Horaires" },
-    { id: "avis",   label: "Avis" },
     { id: "photos", label: "Photos" },
   ];
   const active = tab || tabs[0].id;
@@ -98,14 +95,9 @@ export default function DetailPage({ params }: { params: Promise<{ slug: string 
             {listing.name}
             <MapPin size={20} style={{ color: "var(--c-accent)", flexShrink: 0 }} />
           </h1>
-          <p style={{ fontSize: 13, color: "var(--c-text-4)", marginTop: 6 }}>{listing.area} · Dakar · {dist}</p>
+          <p style={{ fontSize: 13, color: "var(--c-text-4)", marginTop: 6 }}>{listing.area} · Dakar</p>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-          <span style={{ display: "flex", alignItems: "center", gap: 5, padding: "7px 12px", borderRadius: 999, background: "var(--c-tint)", border: "1px solid var(--c-line)" }}>
-            <Star size={13} fill="var(--c-star)" style={{ color: "var(--c-star)" }} />
-            <span style={{ fontWeight: 800, fontSize: 13, color: "var(--c-text-2)" }}>{listing.rating.toFixed(1)}</span>
-            <span style={{ fontSize: 12, color: "var(--c-text-4)" }}>· {listing.reviewCount} avis</span>
-          </span>
           {listing.contact.phone && (
             <a href={`tel:${listing.contact.phone}`} style={{ display: "flex", alignItems: "center", gap: 6, padding: "7px 12px", borderRadius: 999, background: "var(--c-tint)", border: "1px solid var(--c-line)", color: "var(--c-text-2)", fontSize: 13, fontWeight: 600, textDecoration: "none" }}>
               <Phone size={12} style={{ color: "var(--c-accent)" }} /> {listing.contact.phone}
@@ -257,51 +249,6 @@ export default function DetailPage({ params }: { params: Promise<{ slug: string 
       {/* ══ ACTIVE SECTION ═════════════════════════════════════ */}
       <div key={active} className="anim-fade-up" style={{ background: "var(--c-surface)", borderRadius: 22, border: "1px solid var(--c-line)", boxShadow: "var(--s-sm)", padding: "clamp(1.25rem,3vw,2rem)" }}>
 
-        {active === "rooms" && listing.roomTypes && (
-          <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-            {listing.roomTypes.map((room) => (
-              <div key={room.id} style={{ display: "flex", gap: 16, padding: 18, borderRadius: 18, background: "var(--c-tint)", border: "1px solid var(--c-line)" }}>
-                {room.photo && (
-                  <div style={{ width: 108, height: 84, borderRadius: 14, overflow: "hidden", flexShrink: 0, background: "var(--c-tint-2)", position: "relative" }}>
-                    <img src={room.photo} alt={room.name} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
-                  </div>
-                )}
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
-                    <p style={{ fontWeight: 700, fontSize: 15, color: "var(--c-text)" }}>{room.name}</p>
-                    <div style={{ textAlign: "right", flexShrink: 0 }}>
-                      <p style={{ fontWeight: 800, fontSize: 16, color: "var(--c-accent)", whiteSpace: "nowrap" }}>{xof(room.pricePerNight)}</p>
-                      <p style={{ fontSize: 11, color: "var(--c-text-4)" }}>/ nuit</p>
-                    </div>
-                  </div>
-                  <p style={{ fontSize: 13, color: "var(--c-text-3)", lineHeight: 1.5, margin: "4px 0 10px" }}>{room.description}</p>
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
-                    {room.amenities.map((a) => (
-                      <span key={a} style={{ fontSize: 10, padding: "3px 8px", borderRadius: 6, background: "var(--c-surface)", color: "var(--c-text-3)", fontWeight: 500, border: "1px solid var(--c-line)" }}>{a}</span>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {active === "sched" && listing.activitySchedule && (
-          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            {listing.activitySchedule.map((s, i) => (
-              <div key={i} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "16px 18px", borderRadius: 16, background: "var(--c-tint)", border: "1px solid var(--c-line)" }}>
-                <div>
-                  {s.date && <p style={{ fontSize: 11, color: "var(--c-text-4)", marginBottom: 3, fontWeight: 500 }}>{new Date(s.date).toLocaleDateString("fr-FR", { weekday: "long", month: "long", day: "numeric" })}</p>}
-                  <p style={{ fontWeight: 700, fontSize: 15, color: "var(--c-text)" }}>{s.time} <span style={{ fontWeight: 400, color: "var(--c-text-3)", fontSize: 13 }}>· {s.duration}</span></p>
-                </div>
-                {s.spots !== undefined && (
-                  <span style={{ fontSize: 12, fontWeight: 700, padding: "5px 12px", borderRadius: 999, background: s.spots < 3 ? "var(--c-red-bg)" : "var(--c-surface)", color: s.spots < 3 ? "var(--c-red)" : "var(--c-text-3)", border: "1px solid var(--c-line)" }}>{s.spots} places</span>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
-
         {active === "hours" && (
           <div style={{ maxWidth: 480 }}><HoursTable hours={listing.hours} /></div>
         )}
@@ -319,7 +266,6 @@ export default function DetailPage({ params }: { params: Promise<{ slug: string 
           </div>
         )}
 
-        {active === "avis" && <ReviewList reviews={listing.reviews} avgRating={listing.rating} />}
       </div>
 
       {/* ══ TRUST BADGE (compact, bottom) ══════════════════════ */}

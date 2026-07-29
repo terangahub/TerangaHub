@@ -6,14 +6,16 @@ import { useAuth } from "@/lib/auth-context";
 import { RestaurantProvider, useRestaurant } from "@/lib/restaurant-context";
 import {
   LayoutDashboard, UtensilsCrossed, Clock, ImageIcon, LogOut, Store,
-  ChevronRight, Megaphone, Settings,
+  ChevronRight, Settings,
 } from "lucide-react";
 
 const NAV = [
   { href: "/dashboard",         icon: LayoutDashboard, label: "Vue d'ensemble" },
   { href: "/dashboard/profile", icon: Settings,        label: "Infos"          },
   { href: "/dashboard/menu",    icon: UtensilsCrossed, label: "Menu"           },
-  { href: "/dashboard/events",  icon: Megaphone,       label: "Événements"     },
+  /* Masqué tant que les événements ne sont pas affichés côté public.
+     Le code et les données Firestore restent en place. */
+  // { href: "/dashboard/events",  icon: Megaphone,       label: "Événements"     },
   { href: "/dashboard/hours",   icon: Clock,           label: "Horaires"       },
   { href: "/dashboard/photos",  icon: ImageIcon,        label: "Photos"         },
 ];

@@ -2,13 +2,12 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import {
   onAuthStateChanged, createUserWithEmailAndPassword,
-  signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider,
-  signOut, type User,
+  signInWithEmailAndPassword, signOut, type User,
 } from "firebase/auth";
 import { doc, getDoc, setDoc, addDoc, collection, serverTimestamp } from "firebase/firestore";
 import { auth, db } from "./firebase";
 
-export type Role = "restaurant" | "visitor" | "admin";
+export type Role = "restaurant" | "admin";
 
 export interface Profile {
   role: Role;
@@ -31,7 +30,6 @@ interface AuthCtx {
   loading: boolean;
   signupRestaurant: (data: RestaurantSignup) => Promise<void>;
   login: (email: string, password: string) => Promise<Profile | null>;
-  loginWithGoogle: () => Promise<Profile | null>;
   logout: () => Promise<void>;
 }
 
@@ -98,25 +96,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return prof;
   }
 
-  async function loginWithGoogle() {
-    const cred = await signInWithPopup(auth, new GoogleAuthProvider());
-    let prof = await fetchProfile(cred.user.uid);
-    if (!prof) {
-      // First Google sign-in → create a visitor profile
-      prof = { role: "visitor", email: cred.user.email ?? undefined };
-      await setDoc(doc(db, "users", cred.user.uid), { ...prof, createdAt: serverTimestamp() });
-    }
-    setProfile(prof);
-    return prof;
-  }
-
   async function logout() {
     await signOut(auth);
     setProfile(null);
   }
 
   return (
-    <Ctx.Provider value={{ user, profile, loading, signupRestaurant, login, loginWithGoogle, logout }}>
+    <Ctx.Provider value={{ user, profile, loading, signupRestaurant, login, logout }}>
       {children}
     </Ctx.Provider>
   );

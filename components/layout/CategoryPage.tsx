@@ -2,10 +2,10 @@
 import { useState, useMemo } from "react";
 import { List, LayoutGrid } from "lucide-react";
 import type { Category, Listing } from "@/lib/types";
-import { getDistanceKm, isOpenNow, DAKAR_CENTER } from "@/lib/utils";
+import { isOpenNow } from "@/lib/utils";
 import ListingCard from "@/components/ui/ListingCard";
 
-type Sort = "nearest" | "top_rated" | "open_now";
+type Sort = "open_now" | "name";
 
 const META: Record<Category, { label: string; icon: string; description: string; color: string }> = {
   restaurants: {
@@ -14,37 +14,23 @@ const META: Record<Category, { label: string; icon: string; description: string;
     description: "The best places to eat in Dakar — from street food to fine dining.",
     color: "rgba(176,94,58,0.08)",
   },
-  hotels: {
-    label: "Hotels",
-    icon: "🏨",
-    description: "From boutique guesthouses to ocean-view luxury suites.",
-    color: "rgba(58,100,176,0.07)",
-  },
-  activities: {
-    label: "Activities",
-    icon: "🎨",
-    description: "Workshops, cinema, surf and everything worth doing in Dakar.",
-    color: "rgba(130,58,176,0.07)",
-  },
 };
 
 const SORT_OPTIONS: { k: Sort; l: string }[] = [
-  { k: "nearest",   l: "Nearest"   },
-  { k: "top_rated", l: "Top rated" },
-  { k: "open_now",  l: "Open first"},
+  { k: "open_now",  l: "Open first" },
+  { k: "name",      l: "A–Z"        },
 ];
 
 export default function CategoryPage({ category, listings }: { category: Category; listings: Listing[] }) {
   const { label, icon, description, color } = META[category];
-  const [sort, setSort]         = useState<Sort>("nearest");
+  const [sort, setSort]         = useState<Sort>("open_now");
   const [openOnly, setOpenOnly] = useState(false);
   const [view, setView]         = useState<"grid" | "list">("grid");
 
   const sorted = useMemo(() => {
     let items = openOnly ? listings.filter((l) => isOpenNow(l.hours)) : [...listings];
-    if (sort === "nearest")   items.sort((a, b) => getDistanceKm(DAKAR_CENTER, a.coordinates) - getDistanceKm(DAKAR_CENTER, b.coordinates));
-    if (sort === "top_rated") items.sort((a, b) => b.rating - a.rating);
-    if (sort === "open_now")  items.sort((a, b) => (isOpenNow(b.hours) ? 1 : 0) - (isOpenNow(a.hours) ? 1 : 0));
+    if (sort === "open_now") items.sort((a, b) => (isOpenNow(b.hours) ? 1 : 0) - (isOpenNow(a.hours) ? 1 : 0));
+    if (sort === "name")     items.sort((a, b) => a.name.localeCompare(b.name, "fr"));
     return items;
   }, [listings, sort, openOnly]);
 
@@ -191,7 +177,7 @@ export default function CategoryPage({ category, listings }: { category: Categor
             <p style={{ fontWeight: 700, fontSize: 18, color: "var(--c-text)", marginBottom: 6 }}>Nothing matches</p>
             <p style={{ fontSize: 14, color: "var(--c-text-3)", marginBottom: 24 }}>Try removing the "Open now" filter</p>
             <button
-              onClick={() => { setOpenOnly(false); setSort("nearest"); }}
+              onClick={() => { setOpenOnly(false); setSort("open_now"); }}
               style={{ padding: "10px 24px", borderRadius: 999, background: "var(--c-accent)", color: "white", fontWeight: 600, fontSize: 14, border: "none", cursor: "pointer" }}
             >
               Clear filters

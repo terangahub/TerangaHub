@@ -1,24 +1,4 @@
-import type { Coordinates, WeeklyHours, Listing } from "./types";
-
-export function getDistanceKm(a: Coordinates, b: Coordinates): number {
-  const R = 6371;
-  const dLat = ((b.lat - a.lat) * Math.PI) / 180;
-  const dLng = ((b.lng - a.lng) * Math.PI) / 180;
-  const sin1 = Math.sin(dLat / 2);
-  const sin2 = Math.sin(dLng / 2);
-  const h =
-    sin1 * sin1 +
-    Math.cos((a.lat * Math.PI) / 180) *
-      Math.cos((b.lat * Math.PI) / 180) *
-      sin2 *
-      sin2;
-  return R * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
-}
-
-export function formatDistance(km: number): string {
-  if (km < 1) return `${Math.round(km * 1000)}m`;
-  return `${km.toFixed(1)}km`;
-}
+import type { WeeklyHours } from "./types";
 
 const DAYS = [
   "sunday",
@@ -51,25 +31,9 @@ export function getTodayHours(hours: WeeklyHours): string {
   return `${dayHours.open} – ${dayHours.close}`;
 }
 
-export function sortByDistance(
-  listings: Listing[],
-  from: Coordinates
-): Listing[] {
-  return [...listings].sort(
-    (a, b) =>
-      getDistanceKm(from, a.coordinates) - getDistanceKm(from, b.coordinates)
-  );
-}
-
 export function priceLevelLabel(level: number): string {
   return "€".repeat(level);
 }
-
-export function formatRating(rating: number): string {
-  return rating.toFixed(1);
-}
-
-export const DAKAR_CENTER: Coordinates = { lat: 14.6928, lng: -17.4467 };
 
 export const DAY_LABELS: Record<string, string> = {
   monday: "Monday",

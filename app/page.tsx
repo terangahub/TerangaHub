@@ -1,13 +1,12 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search, MapPin, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import type { Listing } from "@/lib/types";
 import { listings, getFeaturedListings, getNewListings, getListingsByCategory } from "@/lib/mock-data";
-import { sortByDistance, DAKAR_CENTER, isOpenNow } from "@/lib/utils";
+import { isOpenNow } from "@/lib/utils";
 import ListingCard from "@/components/ui/ListingCard";
-import SkeletonCard from "@/components/ui/SkeletonCard";
 
 /* ── Section header ─────────────────────────────────────────── */
 function SectionHead({ label, href }: { label: string; href?: string }) {
@@ -29,11 +28,10 @@ function SectionHead({ label, href }: { label: string; href?: string }) {
 
 
 /* ── Horizontal rail ─────────────────────────────────────────── */
-function Rail({ items, label, href, userCoords }: {
+function Rail({ items, label, href }: {
   items: Listing[];
   label: string;
   href?: string;
-  userCoords?: { lat: number; lng: number };
 }) {
   return (
     <section>
@@ -44,7 +42,7 @@ function Rail({ items, label, href, userCoords }: {
       >
         {items.map((l) => (
           <div key={l.id} className="flex-shrink-0 w-[220px] sm:w-[260px]">
-            <ListingCard listing={l} userCoords={userCoords} />
+            <ListingCard listing={l} />
           </div>
         ))}
       </div>
@@ -56,19 +54,6 @@ function Rail({ items, label, href, userCoords }: {
 export default function HomePage() {
   const router = useRouter();
   const [query, setQuery] = useState("");
-  const [userCoords, setUserCoords] = useState<{ lat: number; lng: number } | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const t = setTimeout(() => setLoading(false), 700);
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (p) => setUserCoords({ lat: p.coords.latitude, lng: p.coords.longitude }),
-        () => setUserCoords(DAKAR_CENTER)
-      );
-    } else setUserCoords(DAKAR_CENTER);
-    return () => clearTimeout(t);
-  }, []);
 
   function search(e: React.FormEvent) {
     e.preventDefault();
@@ -78,7 +63,6 @@ export default function HomePage() {
   const featured  = getFeaturedListings();
   const newest    = getNewListings();
   const openNow   = listings.filter((l) => isOpenNow(l.hours));
-  const nearby    = userCoords ? sortByDistance(listings, userCoords) : listings;
 
   return (
     <div>
@@ -199,21 +183,9 @@ export default function HomePage() {
           </section>
         )}
 
-        {/* Near you */}
-        {loading ? (
-          <section>
-            <SectionHead label="Near you" />
-            <div className="flex gap-4 overflow-hidden">
-              {[1, 2, 3].map((i) => <div key={i} className="flex-shrink-0 w-[220px]"><SkeletonCard /></div>)}
-            </div>
-          </section>
-        ) : (
-          <Rail items={nearby.slice(0, 8)} label="Near you" userCoords={userCoords ?? undefined} />
-        )}
-
         {/* Open now */}
         {openNow.length > 0 && (
-          <Rail items={openNow.slice(0, 8)} label="Open right now" userCoords={userCoords ?? undefined} />
+          <Rail items={openNow.slice(0, 8)} label="Open right now" />
         )}
 
         {/* Restaurants */}

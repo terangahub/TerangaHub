@@ -21,10 +21,47 @@ Ce document liste **tout ce que le backend doit couvrir** pour la partie restaur
 2. [~] Profil restaurant (éditer la fiche) — **dashboard fait ; lecture publique à venir**
 3. [x] Menu (catégories + plats) + page publique `/[slug]/menu` — **Firestore**
 4. [x] Horaires — **Firestore (sur le doc restaurant)**
-5. [ ] Photos (stockage de fichiers)
-6. [x] Événements & annonces — **Firestore (sous-collection events)**
-7. [ ] Avis + Statistiques
+5. [x] Événements & annonces — **Firestore** (masqué du dashboard, voir « Périmètre MVP »)
+6. [ ] **Lecture publique depuis Firestore** ← prochaine étape, le vrai blocage
+7. [ ] Photos (stockage de fichiers)
 8. [ ] QR code du menu
+9. [ ] Compteur de vues
+
+> ~~Avis~~ — **hors périmètre MVP**, voir « Périmètre MVP » ci-dessous.
+
+---
+
+## Périmètre MVP — ce qui a été retiré (juillet 2026)
+
+Raison commune : **tout ce qui suppose une audience qu'on n'a pas encore.**
+La valeur du MVP tient en trois choses : une carte à jour, des horaires justes,
+un QR code sur la table.
+
+**Supprimé du code**
+- **Comptes visiteurs** — un visiteur n'a aucune raison de créer un compte pour
+  consulter un menu. Entraîne dans sa chute : les avis, les favoris (`/saved`),
+  l'onglet « Visiteur » de `/auth`, Google OAuth, le rôle `visitor`.
+- **Avis & notes** — problème de démarrage à froid (il faut du volume, des comptes,
+  de la modération) et terrain déjà occupé par Google Maps. Une section vide fait
+  plus de mal que pas de section. `ReviewList` est conservé mais débranché.
+- **Distance & géolocalisation** — la distance affichée était en fait calculée
+  depuis `DAKAR_CENTER`, pas depuis l'utilisateur : un chiffre faux. Et la demande
+  de permission au chargement de l'accueil coûtait de la confiance pour rien.
+  Remplacé par le filtre **quartier** déjà présent dans `TopNav`.
+- **Hôtels & activités** — vestiges de la V0 (`RoomType`, `ActivitySchedule`, `CategoryTile`).
+
+**Masqué, code conservé**
+- **Événements** (`/dashboard/events`) — tant que l'affichage public n'existe pas,
+  le restaurateur écrirait dans le vide. Entrée retirée de la nav du dashboard.
+- **Photos de plats** — une carte a 30 plats ; exiger 30 photos garantit l'abandon.
+  Photo de couverture + quelques photos du lieu suffisent.
+
+**Volontairement non construit**
+- Interface d'administration / modération : on garde le champ `approved`, qu'on
+  passe à la main dans la console Firebase. Les 20 premiers restaurants sont
+  démarchés en personne.
+- Recherche plein texte (Algolia/Typesense) : Firestore n'en fait pas. À cette
+  échelle, on charge les restaurants publiés et on filtre en JS côté client.
 
 ---
 
@@ -36,12 +73,12 @@ Page concernée : `/auth`
 - Relation : un owner → un (ou plusieurs) restaurants
 
 **À faire**
-- [ ] Inscription restaurant (email + mot de passe + création du restaurant en même temps — formulaire 2 étapes)
-- [ ] Connexion / déconnexion (session ou JWT)
-- [ ] Hash du mot de passe (bcrypt/argon2) — **jamais en clair**
-- [ ] « Mot de passe oublié » (email de reset) — optionnel au début
-- [ ] (Optionnel) Google OAuth
-- [ ] **Autorisation** : un restaurateur ne modifie QUE son propre restaurant
+- [x] Inscription restaurant (email + mot de passe + création du restaurant en même temps — formulaire 2 étapes)
+- [x] Connexion / déconnexion (géré par Firebase Auth)
+- [x] Hash du mot de passe (géré par Firebase Auth)
+- [ ] « Mot de passe oublié » (`sendPasswordResetEmail`, une ligne) — le bouton existe mais ne fait rien
+- [x] ~~Google OAuth~~ — retiré avec les comptes visiteurs
+- [ ] **Autorisation** : un restaurateur ne modifie QUE son propre restaurant (Security Rules)
 
 **Endpoints**
 - `POST /api/auth/signup`
@@ -161,35 +198,24 @@ Page : `/dashboard/events`
 
 ---
 
-## 7. Avis (reviews)
-Vus dans l'overview
+## 7. ~~Avis (reviews)~~ — HORS PÉRIMÈTRE MVP
 
-**Modèle `Review`**
-- `id`, `restaurantId`, `authorId`, `authorName`, `rating`, `text`, `photos[]`, `helpful`, `createdAt`
-
-**À faire (côté resto)**
-- [ ] Lister les avis de son restaurant
-- [ ] (Optionnel) répondre à un avis
-- [ ] Recalcul de la **note moyenne** et du **nombre d'avis** (côté serveur à chaque nouvel avis)
-
-**Endpoints**
-- `GET  /api/restaurants/:id/reviews`
-- `POST /api/restaurants/:id/reviews/:reviewId/reply`
+Retiré. À rouvrir seulement quand il y aura du trafic — et à ce moment-là,
+trancher d'abord : avis maison, ou simplement afficher la note Google ?
 
 ---
 
 ## 8. Statistiques / Analytics
-Page : `/dashboard` (cartes Vues, Note, Favoris, Avis)
+Page : `/dashboard`
 
 **À faire**
 - [ ] Compter les **vues** de la fiche (incrément à chaque visite publique)
-- [ ] Compter les **favoris/enregistrements**
-- [ ] Agréger note moyenne + nb d'avis
-- [ ] Endpoint qui renvoie les stats du mois pour l'overview
+
+> Seule stat qui compte : c'est elle qui donne au restaurateur une raison de
+> revenir mettre son menu à jour. Note moyenne, favoris et nb d'avis tombent avec §7.
 
 **Endpoints**
 - `POST /api/restaurants/:id/view` (tracking)
-- `GET  /api/restaurants/:id/stats`
 
 ---
 

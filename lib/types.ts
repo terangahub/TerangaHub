@@ -1,4 +1,4 @@
-export type Category = "restaurants" | "hotels" | "activities";
+export type Category = "restaurants";
 
 export type PriceLevel = 1 | 2 | 3 | 4;
 
@@ -53,23 +53,6 @@ export interface MenuCategory {
   items: MenuItem[];
 }
 
-export interface RoomType {
-  id: string;
-  name: string;
-  description: string;
-  pricePerNight: number;
-  capacity: number;
-  amenities: string[];
-  photo?: string;
-}
-
-export interface ActivitySchedule {
-  date?: string;
-  time: string;
-  duration: string;
-  spots?: number;
-}
-
 export interface Review {
   id: string;
   authorName: string;
@@ -107,20 +90,9 @@ export interface Listing {
   social: SocialLinks;
   photos: Photo[];
   reviews: Review[];
-  // Category-specific
   menu?: MenuCategory[];
-  roomTypes?: RoomType[];
-  activitySchedule?: ActivitySchedule[];
-  activityType?: string;
   amenities?: string[];
   avgMealPrice?: number;   /* avg spend per person in XOF, for restaurants */
   featured?: boolean;
   isNew?: boolean;
-}
-
-export interface MockUser {
-  id: string;
-  name: string;
-  avatar?: string;
-  savedListings: string[];
 }

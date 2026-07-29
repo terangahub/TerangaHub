@@ -1,14 +1,11 @@
 "use client";
 import Link from "next/link";
-import { Heart, MapPin, Star } from "lucide-react";
-import { useState } from "react";
+import { MapPin } from "lucide-react";
 import type { Listing } from "@/lib/types";
-import { getDistanceKm, formatDistance, priceLevelLabel, DAKAR_CENTER, isOpenNow } from "@/lib/utils";
-import { mockUser } from "@/lib/mock-data";
+import { priceLevelLabel, isOpenNow } from "@/lib/utils";
 
 interface Props {
   listing: Listing;
-  userCoords?: { lat: number; lng: number };
   variant?: "default" | "wide" | "compact";
 }
 
@@ -39,43 +36,9 @@ const overlayBottom: React.CSSProperties = {
   pointerEvents: "none",
 };
 
-export default function ListingCard({ listing, userCoords, variant = "default" }: Props) {
-  const [saved, setSaved] = useState(mockUser.savedListings.includes(listing.id));
-  const dist  = formatDistance(getDistanceKm(userCoords ?? DAKAR_CENTER, listing.coordinates));
+export default function ListingCard({ listing, variant = "default" }: Props) {
   const open  = isOpenNow(listing.hours);
   const photo = listing.photos.find((p) => p.isOfficial) ?? listing.photos[0];
-
-  /* ── Save button ─────────────────────────────────────────── */
-  const SaveBtn = () => (
-    <button
-      onClick={(e) => { e.preventDefault(); setSaved((s) => !s); }}
-      aria-label={saved ? "Remove from saved" : "Save"}
-      style={{
-        position: "absolute",
-        top: 12,
-        right: 12,
-        width: 32,
-        height: 32,
-        borderRadius: "50%",
-        background: "rgba(255,255,255,0.88)",
-        border: "none",
-        cursor: "pointer",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        boxShadow: "0 1px 4px rgba(0,0,0,.14)",
-        transition: "transform 0.15s ease",
-      }}
-      onMouseEnter={(e) => (e.currentTarget.style.transform = "scale(1.12)")}
-      onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1)")}
-    >
-      <Heart
-        size={13}
-        fill={saved ? "#E05C4A" : "none"}
-        style={{ color: saved ? "#E05C4A" : "#6B6B6B" }}
-      />
-    </button>
-  );
 
   /* ── Open pill ───────────────────────────────────────────── */
   const OpenPill = () => (
@@ -134,14 +97,10 @@ export default function ListingCard({ listing, userCoords, variant = "default" }
               {listing.name}
             </p>
             <p style={{ fontSize: 12, color: "var(--c-text-3)", marginTop: 2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-              {listing.area} · {dist}
+              {listing.area}
             </p>
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 6 }}>
               <OpenPill />
-              <span style={{ display: "flex", alignItems: "center", gap: 3, fontSize: 11, color: "var(--c-text-4)" }}>
-                <Star size={10} fill="var(--c-star)" style={{ color: "var(--c-star)" }} />
-                {listing.rating.toFixed(1)}
-              </span>
             </div>
           </div>
         </div>
@@ -177,7 +136,6 @@ export default function ListingCard({ listing, userCoords, variant = "default" }
           <div style={{ ...imgBox("16/7"), borderRadius: 0 }}>
             <img src={photo?.url} alt={listing.name} style={imgStyle} />
             <div style={overlayBottom} />
-            <SaveBtn />
 
             {/* Top-left badge */}
             <div style={{ position: "absolute", top: 16, left: 16 }}><OpenPill /></div>
@@ -193,14 +151,8 @@ export default function ListingCard({ listing, userCoords, variant = "default" }
                 {listing.name}
               </h3>
               <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-                <span style={{ display: "flex", alignItems: "center", gap: 4, color: "rgba(255,255,255,.90)", fontSize: 13 }}>
-                  <Star size={12} fill="white" style={{ color: "white" }} />
-                  <span style={{ fontWeight: 600 }}>{listing.rating.toFixed(1)}</span>
-                  <span style={{ color: "rgba(255,255,255,.50)", fontSize: 12 }}>({listing.reviewCount})</span>
-                </span>
-                <span style={{ color: "rgba(255,255,255,.35)", fontSize: 12 }}>·</span>
                 <span style={{ display: "flex", alignItems: "center", gap: 4, color: "rgba(255,255,255,.70)", fontSize: 12 }}>
-                  <MapPin size={10} /> {dist} · {listing.area}
+                  <MapPin size={10} /> {listing.area}
                 </span>
                 <span style={{ color: "rgba(255,255,255,.35)", fontSize: 12 }}>·</span>
                 <span style={{ color: "rgba(255,255,255,.70)", fontSize: 12 }}>{priceLevelLabel(listing.priceLevel)}</span>
@@ -240,7 +192,6 @@ export default function ListingCard({ listing, userCoords, variant = "default" }
         <div style={imgBox("4/3")}>
           <img src={photo?.url} alt={listing.name} style={{ ...imgStyle, transition: "transform 0.5s ease" }} />
           <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to top, rgba(0,0,0,.12) 0%, transparent 50%)", pointerEvents: "none" }} />
-          <SaveBtn />
           <div style={{ position: "absolute", top: 10, left: 10 }}><OpenPill /></div>
         </div>
 
@@ -272,15 +223,10 @@ export default function ListingCard({ listing, userCoords, variant = "default" }
           </h3>
           <p style={{ fontSize: 12, color: "var(--c-text-4)", display: "flex", alignItems: "center", gap: 3, marginBottom: 8 }}>
             <MapPin size={10} />
-            {listing.area} · {dist}
+            {listing.area}
           </p>
 
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 12 }}>
-              <Star size={11} fill="var(--c-star)" style={{ color: "var(--c-star)" }} />
-              <span style={{ fontWeight: 600, color: "var(--c-text-2)" }}>{listing.rating.toFixed(1)}</span>
-              <span style={{ color: "var(--c-text-4)" }}>({listing.reviewCount})</span>
-            </div>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end" }}>
             <span style={{ fontSize: 12, color: "var(--c-text-4)" }}>{priceLevelLabel(listing.priceLevel)}</span>
           </div>
         </div>

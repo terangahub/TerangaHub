@@ -1,4 +1,4 @@
-import type { Listing, MockUser, WeeklyHours } from "./types";
+import type { Listing, WeeklyHours } from "./types";
 
 const RESTAURANT_HOURS: WeeklyHours = {
   monday: { open: "12:00", close: "22:30", closed: false },
@@ -8,26 +8,6 @@ const RESTAURANT_HOURS: WeeklyHours = {
   friday: { open: "12:00", close: "23:00", closed: false },
   saturday: { open: "11:00", close: "23:00", closed: false },
   sunday: { open: "11:00", close: "21:00", closed: false },
-};
-
-const HOTEL_HOURS: WeeklyHours = {
-  monday: { open: "00:00", close: "23:59", closed: false },
-  tuesday: { open: "00:00", close: "23:59", closed: false },
-  wednesday: { open: "00:00", close: "23:59", closed: false },
-  thursday: { open: "00:00", close: "23:59", closed: false },
-  friday: { open: "00:00", close: "23:59", closed: false },
-  saturday: { open: "00:00", close: "23:59", closed: false },
-  sunday: { open: "00:00", close: "23:59", closed: false },
-};
-
-const ACTIVITY_HOURS: WeeklyHours = {
-  monday: { open: "10:00", close: "19:00", closed: false },
-  tuesday: { open: "10:00", close: "19:00", closed: false },
-  wednesday: { open: "10:00", close: "19:00", closed: false },
-  thursday: { open: "10:00", close: "19:00", closed: false },
-  friday: { open: "10:00", close: "20:00", closed: false },
-  saturday: { open: "09:00", close: "21:00", closed: false },
-  sunday: { open: "10:00", close: "18:00", closed: false },
 };
 
 function img(seed: string) {
@@ -265,13 +245,6 @@ export const listings: Listing[] = [
     ],
   },
 ];
-
-export const mockUser: MockUser = {
-  id: "u1",
-  name: "Seydina Diallo",
-  avatar: "https://picsum.photos/seed/avatar1/100/100",
-  savedListings: ["r1", "r3"],
-};
 
 export function getListingBySlug(slug: string): Listing | undefined {
   return listings.find((l) => l.slug === slug);

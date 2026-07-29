@@ -2,10 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import {
-  Eye, EyeOff, ChevronLeft, Plus, X, Phone,
-  Store, User, ChevronRight,
-} from "lucide-react";
+import { Eye, EyeOff, ChevronLeft, Plus, X, Phone } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 
 /** Turn a Firebase auth error code into a readable French message. */
@@ -71,44 +68,6 @@ function Field({
   );
 }
 
-/* ── Google button ────────────────────────────────────────── */
-function GoogleBtn({ label, onClick }: { label: string; onClick: () => void }) {
-  return (
-    <button
-      onClick={onClick}
-      type="button"
-      style={{
-        width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 10,
-        padding: "12px 0", borderRadius: 12,
-        background: "var(--c-surface)", border: "1.5px solid var(--c-line)",
-        fontSize: 14, fontWeight: 600, color: "var(--c-text-2)",
-        cursor: "pointer", transition: "background 0.15s ease",
-      }}
-      onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.background = "var(--c-tint)")}
-      onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.background = "var(--c-surface)")}
-    >
-      <svg width={18} height={18} viewBox="0 0 24 24">
-        <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
-        <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
-        <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
-        <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
-      </svg>
-      {label}
-    </button>
-  );
-}
-
-/* ── Divider OR ───────────────────────────────────────────── */
-function OrDivider() {
-  return (
-    <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-      <div style={{ flex: 1, height: 1, background: "var(--c-line)" }} />
-      <span style={{ fontSize: 12, color: "var(--c-text-4)", fontWeight: 500 }}>ou</span>
-      <div style={{ flex: 1, height: 1, background: "var(--c-line)" }} />
-    </div>
-  );
-}
-
 /* ── Submit button ────────────────────────────────────────── */
 function SubmitBtn({ label, onClick }: { label: string; onClick?: () => void }) {
   return (
@@ -135,26 +94,18 @@ function SubmitBtn({ label, onClick }: { label: string; onClick?: () => void }) 
 /* ══════════════════════════════════════════════════════════
    MAIN
 ══════════════════════════════════════════════════════════ */
-type Mode = "signin" | "signup" | "restaurant-signup";
-type SigninTab = "user" | "restaurant";
+type Mode = "signin" | "restaurant-signup";
 
 export default function AuthPage() {
   const router = useRouter();
-  const { login, loginWithGoogle, signupRestaurant } = useAuth();
+  const { login, signupRestaurant } = useAuth();
   const [mode, setMode] = useState<Mode>("signin");
-  const [signinTab, setSigninTab] = useState<SigninTab>("user");
   const [error, setError] = useState("");
   const [busy, setBusy]   = useState(false);
 
   /* Sign in fields */
   const [siEmail, setSiEmail]       = useState("");
   const [siPassword, setSiPassword] = useState("");
-
-  /* Sign up fields */
-  const [suName, setSuName]         = useState("");
-  const [suEmail, setSuEmail]       = useState("");
-  const [suPassword, setSuPassword] = useState("");
-  const [suConfirm, setSuConfirm]   = useState("");
 
   /* Restaurant sign up */
   const [rEmail, setREmail]         = useState("");
@@ -178,14 +129,6 @@ export default function AuthPage() {
     setError(""); setBusy(true);
     try {
       const prof = await login(siEmail, siPassword);
-      prof?.role === "restaurant" ? goToDashboard() : goToHome();
-    } catch (err) { setError(authError(err)); } finally { setBusy(false); }
-  }
-
-  async function handleGoogle() {
-    setError(""); setBusy(true);
-    try {
-      const prof = await loginWithGoogle();
       prof?.role === "restaurant" ? goToDashboard() : goToHome();
     } catch (err) { setError(authError(err)); } finally { setBusy(false); }
   }
@@ -259,39 +202,8 @@ export default function AuthPage() {
       ════════════════════════════════════════════════ */}
       {mode === "signin" && (
         <div style={card} className="anim-scale-in">
-          <h1 style={{ fontWeight: 800, fontSize: 22, color: "var(--c-text)", marginBottom: 4, letterSpacing: "-0.02em" }}>Connexion</h1>
-          <p style={{ fontSize: 14, color: "var(--c-text-3)", marginBottom: 24 }}>Bon retour sur Teranga Spot 👋</p>
-
-          {/* User / Restaurant toggle */}
-          <div
-            style={{
-              display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6,
-              padding: 5, borderRadius: 14, background: "var(--c-tint)",
-              border: "1px solid var(--c-line)", marginBottom: 24,
-            }}
-          >
-            {([
-              { key: "user",       label: "Visiteur",    icon: User  },
-              { key: "restaurant", label: "Restaurant", icon: Store },
-            ] as const).map(({ key, label, icon: Icon }) => (
-              <button
-                key={key}
-                onClick={() => setSigninTab(key)}
-                style={{
-                  display: "flex", alignItems: "center", justifyContent: "center", gap: 7,
-                  padding: "9px 0", borderRadius: 10,
-                  background: signinTab === key ? "var(--c-surface)" : "transparent",
-                  border: "none", cursor: "pointer",
-                  fontSize: 13, fontWeight: 700,
-                  color: signinTab === key ? "var(--c-accent)" : "var(--c-text-4)",
-                  boxShadow: signinTab === key ? "var(--s-xs)" : "none",
-                  transition: "all 0.18s ease",
-                }}
-              >
-                <Icon size={14} /> {label}
-              </button>
-            ))}
-          </div>
+          <h1 style={{ fontWeight: 800, fontSize: 22, color: "var(--c-text)", marginBottom: 4, letterSpacing: "-0.02em" }}>Espace restaurateur</h1>
+          <p style={{ fontSize: 14, color: "var(--c-text-3)", marginBottom: 24 }}>Connectez-vous pour gérer votre établissement.</p>
 
           {errorBanner}
 
@@ -305,99 +217,13 @@ export default function AuthPage() {
               </button>
             </div>
 
-            <SubmitBtn label={busy ? "Connexion…" : signinTab === "restaurant" ? "Accéder au tableau de bord →" : "Se connecter"} />
+            <SubmitBtn label={busy ? "Connexion…" : "Accéder au tableau de bord →"} />
           </form>
 
-          <div style={{ margin: "20px 0" }}><OrDivider /></div>
-
-          <GoogleBtn label="Continuer avec Google" onClick={handleGoogle} />
-
           <p style={{ textAlign: "center", marginTop: 24, fontSize: 13, color: "var(--c-text-4)" }}>
-            Pas encore de compte ?{" "}
-            <button onClick={() => setMode("signup")} style={{ color: "var(--c-accent)", fontWeight: 700, background: "none", border: "none", cursor: "pointer", fontSize: 13 }}>
-              S'inscrire
-            </button>
-          </p>
-        </div>
-      )}
-
-      {/* ════════════════════════════════════════════════
-          SIGN UP — choose type
-      ════════════════════════════════════════════════ */}
-      {mode === "signup" && (
-        <div style={card} className="anim-scale-in">
-          <button
-            onClick={() => setMode("signin")}
-            style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 13, color: "var(--c-text-3)", background: "none", border: "none", cursor: "pointer", marginBottom: 20, padding: 0, fontWeight: 500 }}
-          >
-            <ChevronLeft size={15} /> Connexion
-          </button>
-
-          <h1 style={{ fontWeight: 800, fontSize: 22, color: "var(--c-text)", marginBottom: 4, letterSpacing: "-0.02em" }}>Créer un compte</h1>
-          <p style={{ fontSize: 14, color: "var(--c-text-3)", marginBottom: 28 }}>Rejoignez la communauté Teranga Spot</p>
-
-          {/* Type selection cards */}
-          <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 28 }}>
-            <button
-              onClick={goToHome}
-              style={{
-                display: "flex", alignItems: "center", gap: 14, padding: "16px 18px",
-                borderRadius: 16, border: "2px solid var(--c-line)", background: "var(--c-surface)",
-                cursor: "pointer", textAlign: "left", transition: "all 0.15s ease",
-              }}
-              onMouseEnter={(e) => {
-                (e.currentTarget as HTMLElement).style.borderColor = "var(--c-accent)";
-                (e.currentTarget as HTMLElement).style.background = "var(--c-accent-faint)";
-              }}
-              onMouseLeave={(e) => {
-                (e.currentTarget as HTMLElement).style.borderColor = "var(--c-line)";
-                (e.currentTarget as HTMLElement).style.background = "var(--c-surface)";
-              }}
-            >
-              <div style={{ width: 44, height: 44, borderRadius: 12, background: "var(--c-tint)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                <User size={22} style={{ color: "var(--c-accent)" }} />
-              </div>
-              <div style={{ flex: 1 }}>
-                <p style={{ fontWeight: 700, fontSize: 15, color: "var(--c-text)", marginBottom: 2 }}>Je suis un visiteur</p>
-                <p style={{ fontSize: 12, color: "var(--c-text-4)" }}>Découvrez les meilleurs endroits à Dakar</p>
-              </div>
-              <ChevronRight size={16} style={{ color: "var(--c-text-4)", flexShrink: 0 }} />
-            </button>
-
-            <button
-              onClick={() => { setMode("restaurant-signup"); setRStep(1); }}
-              style={{
-                display: "flex", alignItems: "center", gap: 14, padding: "16px 18px",
-                borderRadius: 16, border: "2px solid var(--c-line)", background: "var(--c-surface)",
-                cursor: "pointer", textAlign: "left", transition: "all 0.15s ease",
-              }}
-              onMouseEnter={(e) => {
-                (e.currentTarget as HTMLElement).style.borderColor = "var(--c-accent)";
-                (e.currentTarget as HTMLElement).style.background = "var(--c-accent-faint)";
-              }}
-              onMouseLeave={(e) => {
-                (e.currentTarget as HTMLElement).style.borderColor = "var(--c-line)";
-                (e.currentTarget as HTMLElement).style.background = "var(--c-surface)";
-              }}
-            >
-              <div style={{ width: 44, height: 44, borderRadius: 12, background: "#FFF3E0", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                <Store size={22} style={{ color: "var(--c-accent)" }} />
-              </div>
-              <div style={{ flex: 1 }}>
-                <p style={{ fontWeight: 700, fontSize: 15, color: "var(--c-text)", marginBottom: 2 }}>J'inscris mon restaurant</p>
-                <p style={{ fontSize: 12, color: "var(--c-text-4)" }}>Gérez votre menu, photos et horaires</p>
-              </div>
-              <ChevronRight size={16} style={{ color: "var(--c-text-4)", flexShrink: 0 }} />
-            </button>
-          </div>
-
-          <div style={{ marginBottom: 20 }}><OrDivider /></div>
-          <GoogleBtn label="Continuer avec Google" onClick={handleGoogle} />
-
-          <p style={{ textAlign: "center", marginTop: 22, fontSize: 13, color: "var(--c-text-4)" }}>
-            Déjà un compte ?{" "}
-            <button onClick={() => setMode("signin")} style={{ color: "var(--c-accent)", fontWeight: 700, background: "none", border: "none", cursor: "pointer", fontSize: 13 }}>
-              Se connecter
+            Votre restaurant n'est pas encore inscrit ?{" "}
+            <button onClick={() => { setMode("restaurant-signup"); setRStep(1); }} style={{ color: "var(--c-accent)", fontWeight: 700, background: "none", border: "none", cursor: "pointer", fontSize: 13 }}>
+              L'inscrire
             </button>
           </p>
         </div>
@@ -413,7 +239,7 @@ export default function AuthPage() {
         >
           {/* Header */}
           <button
-            onClick={() => rStep === 1 ? setMode("signup") : setRStep(1)}
+            onClick={() => rStep === 1 ? setMode("signin") : setRStep(1)}
             style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 13, color: "var(--c-text-3)", background: "none", border: "none", cursor: "pointer", marginBottom: 20, padding: 0, fontWeight: 500 }}
           >
             <ChevronLeft size={15} /> {rStep === 1 ? "Retour" : "Étape précédente"}

@@ -2,30 +2,27 @@
 import { useState } from "react";
 import { Upload, Trash2, Star, ImageIcon, Plus } from "lucide-react";
 
-type Photo = { id: string; url: string; label: string; type: "restaurant" | "dish"; isCover: boolean };
+type Photo = { id: string; url: string; label: string; isCover: boolean };
 
 const INITIAL: Photo[] = [
-  { id: "p1", url: "https://picsum.photos/seed/rest1a/500/400", label: "Salle principale",   type: "restaurant", isCover: true  },
-  { id: "p2", url: "https://picsum.photos/seed/rest1b/500/400", label: "Terrasse extérieure", type: "restaurant", isCover: false },
-  { id: "p3", url: "https://picsum.photos/seed/rest1c/500/400", label: "Le bar",              type: "restaurant", isCover: false },
-  { id: "p4", url: "https://picsum.photos/seed/dish1a/500/400", label: "Thiéboudienne",       type: "dish",       isCover: true  },
-  { id: "p5", url: "https://picsum.photos/seed/dish1b/500/400", label: "Yassa Poulet",        type: "dish",       isCover: false },
+  { id: "p1", url: "https://picsum.photos/seed/rest1a/500/400", label: "Salle principale",    isCover: true  },
+  { id: "p2", url: "https://picsum.photos/seed/rest1b/500/400", label: "Terrasse extérieure", isCover: false },
+  { id: "p3", url: "https://picsum.photos/seed/rest1c/500/400", label: "Le bar",              isCover: false },
 ];
 
 function uid() { return Math.random().toString(36).slice(2, 9); }
 
 export default function PhotosPage() {
   const [photos, setPhotos] = useState<Photo[]>(INITIAL);
-  const [tab, setTab]       = useState<"restaurant" | "dish">("restaurant");
   const [dragging, setDragging] = useState(false);
 
-  const visible = photos.filter((p) => p.type === tab);
+  const visible = photos;
 
   function addPhoto() {
-    setPhotos((ps) => [...ps, { id: uid(), url: `https://picsum.photos/seed/${uid()}/500/400`, label: "", type: tab, isCover: false }]);
+    setPhotos((ps) => [...ps, { id: uid(), url: `https://picsum.photos/seed/${uid()}/500/400`, label: "", isCover: false }]);
   }
   function setCover(id: string) {
-    setPhotos((ps) => ps.map((p) => p.type === tab ? { ...p, isCover: p.id === id } : p));
+    setPhotos((ps) => ps.map((p) => ({ ...p, isCover: p.id === id })));
   }
   function del(id: string) { setPhotos((ps) => ps.filter((p) => p.id !== id)); }
 
@@ -51,33 +48,6 @@ export default function PhotosPage() {
       </div>
 
       <div style={{ maxWidth: 860, margin: "0 auto", padding: "0 clamp(1.25rem,4vw,2.5rem)", marginTop: -24 }}>
-
-        {/* Tabs */}
-        <div className="anim-fade-up" style={{ display: "inline-flex", gap: 6, padding: 5, borderRadius: 16, background: "var(--c-surface)", border: "1px solid var(--c-line)", boxShadow: "var(--s-sm)", marginBottom: 24 }}>
-          {([
-            { key: "restaurant", label: "Restaurant", emoji: "🏠" },
-            { key: "dish",       label: "Plats",      emoji: "🍽️" },
-          ] as const).map(({ key, label, emoji }) => (
-            <button
-              key={key}
-              onClick={() => setTab(key)}
-              style={{
-                display: "flex", alignItems: "center", gap: 7,
-                padding: "9px 20px", borderRadius: 12, fontSize: 13, fontWeight: 700,
-                background: tab === key ? "var(--c-accent)" : "transparent",
-                border: "none", cursor: "pointer",
-                color: tab === key ? "white" : "var(--c-text-4)",
-                boxShadow: tab === key ? "0 2px 8px rgba(176,114,66,0.30)" : "none",
-                transition: "all 0.18s ease",
-              }}
-            >
-              <span>{emoji}</span> {label}
-              <span style={{ fontSize: 10, fontWeight: 800, padding: "1px 6px", borderRadius: 999, background: tab === key ? "rgba(255,255,255,0.25)" : "var(--c-tint)", color: tab === key ? "white" : "var(--c-text-4)" }}>
-                {photos.filter((p) => p.type === key).length}
-              </span>
-            </button>
-          ))}
-        </div>
 
         {/* Upload zone */}
         <div
