@@ -22,7 +22,7 @@ Ce document liste **tout ce que le backend doit couvrir** pour la partie restaur
 3. [x] Menu (catégories + plats) + page publique `/[slug]/menu` — **Firestore**
 4. [x] Horaires — **Firestore (sur le doc restaurant)**
 5. [ ] Photos (stockage de fichiers)
-6. [ ] Événements & annonces
+6. [x] Événements & annonces — **Firestore (sous-collection events)**
 7. [ ] Avis + Statistiques
 8. [ ] QR code du menu
 
@@ -152,8 +152,8 @@ Page : `/dashboard/events`
 - `dishes[]` : `{ id, name, price }` (menu dédié)
 
 **À faire**
-- [ ] CRUD événements
-- [ ] Toggle publié / brouillon
+- [x] CRUD événements (`lib/events.ts`, sous-collection `restaurants/{id}/events`)
+- [x] Toggle publié / brouillon
 - [ ] (Plus tard) affichage public des événements publiés
 
 **Endpoints**
