@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { Eye, Star, Heart, MessageSquare, UtensilsCrossed, Clock, ImageIcon, TrendingUp, ArrowUpRight, ChevronRight } from "lucide-react";
+import { useRestaurant } from "@/lib/restaurant-context";
 
 const STATS = [
   {
@@ -50,6 +51,7 @@ const REVIEWS = [
 ];
 
 export default function DashboardPage() {
+  const { restaurant } = useRestaurant();
   return (
     <div style={{ minHeight: "100dvh", background: "var(--c-bg)" }}>
 
@@ -100,7 +102,7 @@ export default function DashboardPage() {
             lineHeight: 1.15,
             marginBottom: 6,
           }}>
-            Mon Restaurant
+            {restaurant?.name ?? "Mon Restaurant"}
           </h1>
           <p style={{ fontSize: 14, color: "rgba(255,255,255,0.45)", marginBottom: 0 }}>
             Voici ce qui se passe aujourd'hui

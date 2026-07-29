@@ -17,8 +17,8 @@ Ce document liste **tout ce que le backend doit couvrir** pour la partie restaur
 ---
 
 ## Ordre d'implémentation
-1. [~] DB + Auth (connexion restaurateur réelle) — **en cours (Firebase)**
-2. [ ] Profil restaurant (créer/éditer la fiche)
+1. [x] DB + Auth (connexion restaurateur réelle) — **Firebase**
+2. [~] Profil restaurant (éditer la fiche) — **dashboard fait ; lecture publique à venir**
 3. [ ] Menu (catégories + plats) + page publique `/[slug]/menu`
 4. [ ] Horaires
 5. [ ] Photos (stockage de fichiers)
@@ -63,9 +63,11 @@ Pages : formulaire d'inscription + page « Infos générales » (à créer dans 
 - `status` (`draft` | `published`), `approved` (validé par Teranga Spot), `createdAt`, `updatedAt`
 
 **À faire**
-- [ ] CRUD de la fiche (édition des infos par le restaurateur)
-- [ ] Génération du `slug` unique
-- [ ] Validation (téléphone requis, etc.)
+- [x] Édition de la fiche par le restaurateur (`/dashboard/profile` + `RestaurantProvider`/`useRestaurant`)
+- [x] Génération du `slug` unique (à l'inscription)
+- [x] Toggle publié / brouillon
+- [ ] Lecture publique depuis Firestore (la page `/restaurants/[slug]` lit encore le mock)
+- [ ] Validation serveur / coordonnées (map picker)
 
 **Endpoints**
 - `GET   /api/restaurants/:slug` (public)
