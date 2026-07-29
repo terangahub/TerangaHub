@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Plus, X, Edit2, Trash2, ImageIcon, Star, ChevronUp, ChevronDown } from "lucide-react";
+import { Plus, X, Edit2, Trash2, Star, ChevronUp, ChevronDown } from "lucide-react";
 import { useRestaurant } from "@/lib/restaurant-context";
 import {
   fetchMenu, addCategory, deleteCategory, addItem, updateItem, deleteItem,
@@ -416,14 +416,6 @@ function DishRow({ item, first, last, onEdit, onDelete, onToggle, onToggleSpecia
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 16px", borderTop: first ? "none" : "1px solid var(--c-line)", opacity: unavailable ? 0.6 : 1 }}>
       <ReorderCtl onUp={onMoveUp} onDown={onMoveDown} isFirst={first} isLast={last} />
-      <div style={{ width: 60, height: 60, borderRadius: 14, flexShrink: 0, background: "linear-gradient(135deg, var(--c-tint) 0%, var(--c-tint-2) 100%)", display: "flex", alignItems: "center", justifyContent: "center", position: "relative" }}>
-        <ImageIcon size={20} style={{ color: "var(--c-text-4)", opacity: 0.6 }} />
-        {item.special && (
-          <div style={{ position: "absolute", top: -6, left: -6, width: 22, height: 22, borderRadius: "50%", background: "var(--c-accent)", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 2px 6px rgba(176,114,66,0.5)" }}>
-            <Star size={11} fill="white" style={{ color: "white" }} />
-          </div>
-        )}
-      </div>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 3 }}>
           <span style={{ fontWeight: 700, fontSize: 14.5, color: "var(--c-text)", letterSpacing: "-0.01em" }}>{item.name}</span>
