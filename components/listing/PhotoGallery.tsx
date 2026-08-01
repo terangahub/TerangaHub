@@ -103,7 +103,7 @@ export default function PhotoGallery({ photos }: { photos: Photo[] }) {
           {tab === "community" && community.length > 0 && (
             <div className="flex items-center gap-2 mb-3 px-3 py-2 rounded-xl text-[12px]" style={{ background: "var(--c-tint)", color: "var(--c-text-3)" }}>
               <Users size={13} />
-              Photos submitted by visitors — may not reflect the current state of the place.
+              Photos submitted by visitors - may not reflect the current state of the place.
             </div>
           )}
 

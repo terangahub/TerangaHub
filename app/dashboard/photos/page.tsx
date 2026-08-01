@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Upload, Trash2, Star, ImageIcon, Plus } from "lucide-react";
+import { Upload, Trash2, Star, ImageIcon, Plus, Home, UtensilsCrossed } from "lucide-react";
 
 type Photo = { id: string; url: string; label: string; type: "restaurant" | "dish"; isCover: boolean };
 
@@ -55,9 +55,9 @@ export default function PhotosPage() {
         {/* Tabs */}
         <div className="anim-fade-up" style={{ display: "inline-flex", gap: 6, padding: 5, borderRadius: 16, background: "var(--c-surface)", border: "1px solid var(--c-line)", boxShadow: "var(--s-sm)", marginBottom: 24 }}>
           {([
-            { key: "restaurant", label: "Restaurant", emoji: "🏠" },
-            { key: "dish",       label: "Plats",      emoji: "🍽️" },
-          ] as const).map(({ key, label, emoji }) => (
+            { key: "restaurant", label: "Restaurant", Icon: Home },
+            { key: "dish",       label: "Plats",      Icon: UtensilsCrossed },
+          ] as const).map(({ key, label, Icon }) => (
             <button
               key={key}
               onClick={() => setTab(key)}
@@ -71,7 +71,7 @@ export default function PhotosPage() {
                 transition: "all 0.18s ease",
               }}
             >
-              <span>{emoji}</span> {label}
+              <Icon size={14} /> {label}
               <span style={{ fontSize: 10, fontWeight: 800, padding: "1px 6px", borderRadius: 999, background: tab === key ? "rgba(255,255,255,0.25)" : "var(--c-tint)", color: tab === key ? "white" : "var(--c-text-4)" }}>
                 {photos.filter((p) => p.type === key).length}
               </span>

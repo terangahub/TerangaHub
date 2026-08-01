@@ -1,23 +1,22 @@
 import Link from "next/link";
+import Image from "next/image";
+import { UtensilsCrossed, Hotel, Palette } from "lucide-react";
 import type { Category } from "@/lib/types";
 
-const CATEGORIES: Record<Category, { label: string; emoji: string; gradient: string; img: string }> = {
+const CATEGORIES: Record<Category, { label: string; icon: typeof UtensilsCrossed; img: string }> = {
   restaurants: {
     label: "Restaurants",
-    emoji: "🍽️",
-    gradient: "from-orange-500/80 to-red-600/80",
+    icon: UtensilsCrossed,
     img: "https://picsum.photos/seed/cat-rest/600/400",
   },
   hotels: {
     label: "Hôtels",
-    emoji: "🏨",
-    gradient: "from-blue-500/80 to-indigo-600/80",
+    icon: Hotel,
     img: "https://picsum.photos/seed/cat-hotel/600/400",
   },
   activities: {
     label: "Activités",
-    emoji: "🎨",
-    gradient: "from-purple-500/80 to-pink-600/80",
+    icon: Palette,
     img: "https://picsum.photos/seed/cat-act/600/400",
   },
 };
@@ -27,7 +26,7 @@ interface Props {
 }
 
 export default function CategoryTile({ category }: Props) {
-  const { label, emoji, gradient, img } = CATEGORIES[category];
+  const { label, icon: Icon, img } = CATEGORIES[category];
 
   return (
     <Link
@@ -35,14 +34,19 @@ export default function CategoryTile({ category }: Props) {
       className="relative overflow-hidden rounded-2xl aspect-[3/2] block group flex-shrink-0"
       style={{ minWidth: 160 }}
     >
-      <img
+      <Image
         src={img}
         alt={label}
-        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+        fill
+        sizes="220px"
+        className="object-cover transition-transform duration-500 group-hover:scale-105"
       />
-      <div className={`absolute inset-0 bg-gradient-to-br ${gradient} group-hover:opacity-90 transition-opacity`} />
+      <div
+        className="absolute inset-0 transition-opacity group-hover:opacity-90"
+        style={{ background: "linear-gradient(160deg, color-mix(in srgb, var(--c-accent) 78%, transparent) 0%, color-mix(in srgb, var(--c-text) 65%, transparent) 100%)" }}
+      />
       <div className="absolute inset-0 flex flex-col items-center justify-center gap-2">
-        <span className="text-3xl" role="img" aria-label={label}>{emoji}</span>
+        <Icon size={28} color="white" strokeWidth={1.75} aria-hidden />
         <span className="text-white font-bold text-sm tracking-wide drop-shadow">{label}</span>
       </div>
     </Link>

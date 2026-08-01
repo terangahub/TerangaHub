@@ -5,7 +5,7 @@ import { useRestaurant } from "@/lib/restaurant-context";
 import { fetchEvents, addEvent, updateEvent, deleteEvent, type RestoEvent } from "@/lib/events";
 
 const xof = (v: number) =>
-  isNaN(v) ? "—" : new Intl.NumberFormat("fr-SN", { style: "currency", currency: "XOF", minimumFractionDigits: 0 }).format(v);
+  isNaN(v) ? "-" : new Intl.NumberFormat("fr-SN", { style: "currency", currency: "XOF", minimumFractionDigits: 0 }).format(v);
 function uid() { return Math.random().toString(36).slice(2, 9); }
 
 type EventData = Omit<RestoEvent, "id">;
@@ -148,7 +148,7 @@ export default function EventsPage() {
     fetchEvents(rid).then((es) => { setEvents(es); setLoading(false); }).catch(() => setLoading(false));
   }, [rid, rLoading]);
 
-  // Throws on failure — the modal surfaces the error and only closes on success.
+  // Throws on failure - the modal surfaces the error and only closes on success.
   async function save(data: EventData, id?: string) {
     if (!rid) throw new Error("Restaurant introuvable");
     if (id) {

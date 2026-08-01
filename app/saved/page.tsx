@@ -7,8 +7,8 @@ import type { Category } from "@/lib/types";
 
 const LABELS: Record<Category, string> = {
   restaurants: "Restaurants",
-  hotels: "Hotels",
-  activities: "Activities",
+  hotels: "Hôtels",
+  activities: "Activités",
 };
 
 export default function SavedPage() {
@@ -21,12 +21,12 @@ export default function SavedPage() {
     <div className="page-wrap page-pad" style={{ maxWidth: "900px" }}>
       {/* Header */}
       <div className="pt-8 pb-7" style={{ borderBottom: "1px solid var(--c-line)" }}>
-        <p className="text-[11px] font-bold uppercase tracking-widest mb-1.5" style={{ color: "var(--c-accent)" }}>Your collection</p>
-        <h1 className="font-bold text-[32px] sm:text-[40px] tracking-tight" style={{ color: "var(--c-text)" }}>
-          Saved places
+        <p className="text-[11px] font-bold uppercase tracking-widest mb-1.5" style={{ color: "var(--c-accent)" }}>Votre sélection</p>
+        <h1 className="ts-display" style={{ fontSize: "clamp(1.75rem, 4vw, 2.5rem)", color: "var(--c-text)" }}>
+          Favoris
         </h1>
         <p className="text-[14px] mt-1.5" style={{ color: "var(--c-text-3)" }}>
-          {saved.length} place{saved.length !== 1 ? "s" : ""} in your collection
+          {saved.length} adresse{saved.length !== 1 ? "s" : ""} enregistrée{saved.length !== 1 ? "s" : ""}
         </p>
       </div>
 
@@ -35,12 +35,12 @@ export default function SavedPage() {
           <div className="w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-5" style={{ background: "var(--c-accent-faint)" }}>
             <Heart size={28} style={{ color: "var(--c-accent)" }} />
           </div>
-          <h2 className="font-bold text-[22px] mb-2" style={{ color: "var(--c-text)" }}>Nothing saved yet</h2>
+          <h2 className="ts-display" style={{ fontSize: 22, marginBottom: 8, color: "var(--c-text)" }}>Rien d&apos;enregistré pour l&apos;instant</h2>
           <p className="text-[14px] mb-7 max-w-xs mx-auto" style={{ color: "var(--c-text-3)" }}>
-            Tap the heart icon on any place to save it here.
+            Touchez l&apos;icône cœur sur une fiche pour l&apos;ajouter ici.
           </p>
           <Link href="/" className="ts-pill ts-pill-primary inline-flex" style={{ padding: "10px 24px" }}>
-            Discover places <ArrowRight size={14} />
+            Découvrir des adresses <ArrowRight size={14} />
           </Link>
         </div>
       ) : (

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Save, X, Store, ExternalLink } from "lucide-react";
+import { Save, Check, X, Store, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { useRestaurant } from "@/lib/restaurant-context";
 
@@ -121,7 +121,7 @@ export default function ProfilePage() {
               disabled={saving}
               style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 20px", borderRadius: 999, fontSize: 13, fontWeight: 700, border: "none", cursor: "pointer", background: saved ? "#50C878" : "var(--c-accent)", color: "white", boxShadow: saved ? "0 4px 16px rgba(80,200,120,0.40)" : "0 4px 16px rgba(176,114,66,0.45)", transition: "all 0.3s ease" }}
             >
-              <Save size={14} /> {saving ? "Enregistrement…" : saved ? "Enregistré ✓" : "Enregistrer"}
+              {saved ? <Check size={14} /> : <Save size={14} />} {saving ? "Enregistrement…" : saved ? "Enregistré" : "Enregistrer"}
             </button>
           </div>
         </div>

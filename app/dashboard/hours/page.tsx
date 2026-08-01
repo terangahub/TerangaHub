@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
-import { Save, Plus, X, Info, Calendar } from "lucide-react";
+import { Save, Check, Plus, X, Info, Calendar } from "lucide-react";
 import { useRestaurant } from "@/lib/restaurant-context";
 import { DEFAULT_HOURS, type DayKey, type DayConfig, type SpecialDay, type WeeklyHours } from "@/lib/hours";
 
@@ -14,7 +14,7 @@ const DAYS: { key: DayKey; label: string; short: string }[] = [
   { key: "sunday",    label: "Dimanche", short: "Dim" },
 ];
 
-/* Sélecteur d'heure 24h (deux menus HH : MM) — pas d'AM/PM. */
+/* Sélecteur d'heure 24h (deux menus HH : MM) - pas d'AM/PM. */
 function TimeInput({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   const [h, m] = (value || "00:00").split(":");
   const hours = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, "0"));
@@ -107,7 +107,7 @@ export default function HoursPage() {
                 transition: "all 0.3s ease",
               }}
             >
-              <Save size={14} /> {saving ? "Enregistrement…" : saved ? "Enregistré ✓" : "Enregistrer"}
+              {saved ? <Check size={14} /> : <Save size={14} />} {saving ? "Enregistrement…" : saved ? "Enregistré" : "Enregistrer"}
             </button>
           </div>
         </div>
@@ -121,7 +121,7 @@ export default function HoursPage() {
             <Info size={14} style={{ color: "var(--c-accent)" }} />
           </div>
           <p style={{ fontSize: 13, color: "var(--c-text-2)", lineHeight: 1.55 }}>
-            Ces horaires sont affichés à vos visiteurs. La pause déjeuner est optionnelle — ajoutez-la si vous fermez entre les services.
+            Ces horaires sont affichés à vos visiteurs. La pause déjeuner est optionnelle - ajoutez-la si vous fermez entre les services.
           </p>
         </div>
 
@@ -177,7 +177,7 @@ export default function HoursPage() {
                   {cfg.open && (
                     <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                       <TimeInput value={cfg.from} onChange={(v) => upd(key, { from: v })} />
-                      <span style={{ fontSize: 13, color: "var(--c-text-4)", fontWeight: 700 }}>→</span>
+                      <span style={{ fontSize: 13, color: "var(--c-text-4)", fontWeight: 700 }}>-</span>
                       <TimeInput value={cfg.to} onChange={(v) => upd(key, { to: v })} />
                       <button
                         onClick={() => upd(key, { breakEnabled: !cfg.breakEnabled })}
@@ -199,7 +199,7 @@ export default function HoursPage() {
                   <div className="anim-fade-up" style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 12, paddingTop: 12, borderTop: "1px dashed var(--c-line-2)", flexWrap: "wrap" }}>
                     <span style={{ fontSize: 12, color: "var(--c-text-4)", fontWeight: 700, width: 60, flexShrink: 0 }}>Pause</span>
                     <TimeInput value={cfg.breakFrom} onChange={(v) => upd(key, { breakFrom: v })} />
-                    <span style={{ fontSize: 13, color: "var(--c-text-4)", fontWeight: 700 }}>→</span>
+                    <span style={{ fontSize: 13, color: "var(--c-text-4)", fontWeight: 700 }}>-</span>
                     <TimeInput value={cfg.breakTo} onChange={(v) => upd(key, { breakTo: v })} />
                   </div>
                 )}
@@ -253,7 +253,7 @@ export default function HoursPage() {
                 {!ns.closed && (
                   <>
                     <TimeInput value={ns.from} onChange={(v) => setNs((s) => ({ ...s, from: v }))} />
-                    <span style={{ fontSize: 13, color: "var(--c-text-4)", fontWeight: 700 }}>→</span>
+                    <span style={{ fontSize: 13, color: "var(--c-text-4)", fontWeight: 700 }}>-</span>
                     <TimeInput value={ns.to} onChange={(v) => setNs((s) => ({ ...s, to: v }))} />
                   </>
                 )}
@@ -267,7 +267,7 @@ export default function HoursPage() {
 
           {specials.length === 0 && !addingSpecial ? (
             <div style={{ textAlign: "center", padding: "2.5rem", borderRadius: 18, background: "var(--c-tint)", border: "1.5px dashed var(--c-line-2)" }}>
-              <span style={{ fontSize: 32, display: "block", marginBottom: 8 }}>📅</span>
+              <Calendar size={28} strokeWidth={1.5} style={{ color: "var(--c-text-4)", marginBottom: 8 }} />
               <p style={{ fontSize: 13, color: "var(--c-text-4)" }}>Aucun horaire exceptionnel défini</p>
             </div>
           ) : (
@@ -284,7 +284,7 @@ export default function HoursPage() {
                       {s.label && <span style={{ marginLeft: 8, fontSize: 11, fontWeight: 600, color: "var(--c-accent)" }}>· {s.label}</span>}
                     </p>
                     <p style={{ fontSize: 12, color: s.closed ? "#E05C4A" : "var(--c-text-3)", marginTop: 2, fontWeight: 600 }}>
-                      {s.closed ? "Fermé toute la journée" : `${s.from} → ${s.to}`}
+                      {s.closed ? "Fermé toute la journée" : `${s.from} - ${s.to}`}
                     </p>
                   </div>
                   <button onClick={() => setSpecials((sp) => sp.filter((_, j) => j !== i))} style={{ width: 30, height: 30, borderRadius: 9, background: "#FEE2E2", border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>

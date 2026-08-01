@@ -1,41 +1,41 @@
 "use client";
 import { useState, useMemo } from "react";
-import { List, LayoutGrid } from "lucide-react";
+import { List, LayoutGrid, UtensilsCrossed, Hotel, Palette, Leaf } from "lucide-react";
 import type { Category, Listing } from "@/lib/types";
 import { getDistanceKm, isOpenNow, DAKAR_CENTER } from "@/lib/utils";
 import ListingCard from "@/components/ui/ListingCard";
 
 type Sort = "nearest" | "top_rated" | "open_now";
 
-const META: Record<Category, { label: string; icon: string; description: string; color: string }> = {
+const META: Record<Category, { label: string; icon: typeof UtensilsCrossed; description: string; color: string }> = {
   restaurants: {
     label: "Restaurants",
-    icon: "🍽️",
-    description: "The best places to eat in Dakar — from street food to fine dining.",
+    icon: UtensilsCrossed,
+    description: "Les meilleures adresses où manger à Dakar - de la street food à la gastronomie.",
     color: "rgba(176,94,58,0.08)",
   },
   hotels: {
-    label: "Hotels",
-    icon: "🏨",
-    description: "From boutique guesthouses to ocean-view luxury suites.",
+    label: "Hôtels",
+    icon: Hotel,
+    description: "Des maisons d'hôtes de charme aux suites de luxe vue sur mer.",
     color: "rgba(58,100,176,0.07)",
   },
   activities: {
-    label: "Activities",
-    icon: "🎨",
-    description: "Workshops, cinema, surf and everything worth doing in Dakar.",
+    label: "Activités",
+    icon: Palette,
+    description: "Ateliers, cinéma, surf - tout ce qui vaut le détour à Dakar.",
     color: "rgba(130,58,176,0.07)",
   },
 };
 
 const SORT_OPTIONS: { k: Sort; l: string }[] = [
-  { k: "nearest",   l: "Nearest"   },
-  { k: "top_rated", l: "Top rated" },
-  { k: "open_now",  l: "Open first"},
+  { k: "nearest",   l: "Plus proches" },
+  { k: "top_rated", l: "Mieux notés"  },
+  { k: "open_now",  l: "Ouverts d'abord" },
 ];
 
 export default function CategoryPage({ category, listings }: { category: Category; listings: Listing[] }) {
-  const { label, icon, description, color } = META[category];
+  const { label, icon: Icon, description, color } = META[category];
   const [sort, setSort]         = useState<Sort>("nearest");
   const [openOnly, setOpenOnly] = useState(false);
   const [view, setView]         = useState<"grid" | "list">("grid");
@@ -87,10 +87,10 @@ export default function CategoryPage({ category, listings }: { category: Categor
         <div className="page-wrap">
           {/* Icon + title */}
           <div style={{ display: "flex", alignItems: "center", gap: "0.875rem", marginBottom: "0.625rem" }}>
-            <span style={{ fontSize: "2.25rem", lineHeight: 1 }} aria-hidden>{icon}</span>
+            <Icon size={32} strokeWidth={1.75} style={{ color: "var(--c-accent)" }} aria-hidden />
             <h1
-              className="font-bold tracking-tight"
-              style={{ fontSize: "clamp(1.75rem, 4vw, 2.75rem)", color: "var(--c-text)", lineHeight: 1.1 }}
+              className="ts-display"
+              style={{ fontSize: "clamp(1.75rem, 4vw, 2.75rem)", color: "var(--c-text)", lineHeight: 1.06 }}
             >
               {label}
             </h1>
@@ -100,7 +100,7 @@ export default function CategoryPage({ category, listings }: { category: Categor
             {description}
           </p>
 
-          {/* Filters — part of the header, no separate band */}
+          {/* Filters - part of the header, no separate band */}
           <div
             style={{
               display: "flex",
@@ -137,7 +137,7 @@ export default function CategoryPage({ category, listings }: { category: Categor
               }}
             >
               <span style={{ width: 7, height: 7, borderRadius: "50%", background: openOnly ? "var(--c-green)" : "var(--c-text-4)", flexShrink: 0 }} />
-              Open now
+              Ouvert maintenant
             </button>
 
             {/* Spacer */}
@@ -145,7 +145,7 @@ export default function CategoryPage({ category, listings }: { category: Categor
 
             {/* Count */}
             <span style={{ fontSize: 12, color: "var(--c-text-4)", flexShrink: 0, whiteSpace: "nowrap" }}>
-              {sorted.length} place{sorted.length !== 1 ? "s" : ""}
+              {sorted.length} adresse{sorted.length !== 1 ? "s" : ""}
             </span>
 
             {/* View toggle */}
@@ -187,14 +187,14 @@ export default function CategoryPage({ category, listings }: { category: Categor
       >
         {sorted.length === 0 ? (
           <div style={{ textAlign: "center", paddingTop: "6rem", paddingBottom: "6rem" }}>
-            <p style={{ fontSize: 40, marginBottom: 16 }}>🌿</p>
-            <p style={{ fontWeight: 700, fontSize: 18, color: "var(--c-text)", marginBottom: 6 }}>Nothing matches</p>
-            <p style={{ fontSize: 14, color: "var(--c-text-3)", marginBottom: 24 }}>Try removing the "Open now" filter</p>
+            <Leaf size={36} strokeWidth={1.5} style={{ color: "var(--c-text-4)", marginBottom: 16 }} aria-hidden />
+            <p className="ts-display" style={{ fontSize: 19, color: "var(--c-text)", marginBottom: 6 }}>Aucun résultat</p>
+            <p style={{ fontSize: 14, color: "var(--c-text-3)", marginBottom: 24 }}>Essayez de retirer le filtre « Ouvert maintenant »</p>
             <button
               onClick={() => { setOpenOnly(false); setSort("nearest"); }}
               style={{ padding: "10px 24px", borderRadius: 999, background: "var(--c-accent)", color: "white", fontWeight: 600, fontSize: 14, border: "none", cursor: "pointer" }}
             >
-              Clear filters
+              Réinitialiser les filtres
             </button>
           </div>
         ) : view === "list" ? (

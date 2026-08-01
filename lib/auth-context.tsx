@@ -102,7 +102,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const cred = await signInWithPopup(auth, new GoogleAuthProvider());
     let prof = await fetchProfile(cred.user.uid);
     if (!prof) {
-      // First Google sign-in → create a visitor profile
+      // First Google sign-in: create a visitor profile
       prof = { role: "visitor", email: cred.user.email ?? undefined };
       await setDoc(doc(db, "users", cred.user.uid), { ...prof, createdAt: serverTimestamp() });
     }

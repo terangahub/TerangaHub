@@ -158,7 +158,7 @@ export default function ReviewList({ reviews, avgRating }: { reviews: Review[]; 
                 lineHeight: 1,
                 color: "var(--c-accent)",
                 opacity: 0.12,
-                fontFamily: "Georgia, serif",
+                fontFamily: "var(--font-display-stack)",
                 position: "absolute",
                 top: 10,
                 left: 18,

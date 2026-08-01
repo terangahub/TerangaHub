@@ -92,7 +92,7 @@ export default function DashboardPage() {
           </div>
 
           <p style={{ fontSize: 13, color: "rgba(255,255,255,0.45)", marginBottom: 8, fontWeight: 500 }}>
-            Bonjour 👋
+            Bonjour
           </p>
           <h1 style={{
             fontWeight: 800,
@@ -250,7 +250,7 @@ export default function DashboardPage() {
                 {/* Stars */}
                 <div style={{ display: "flex", gap: 2, marginBottom: 10 }}>
                   {[1,2,3,4,5].map((s) => (
-                    <span key={s} style={{ fontSize: 12, color: s <= r.rating ? "#F5A623" : "var(--c-line-2)" }}>★</span>
+                    <Star key={s} size={12} fill={s <= r.rating ? "#F5A623" : "none"} style={{ color: s <= r.rating ? "#F5A623" : "var(--c-line-2)" }} />
                   ))}
                 </div>
 

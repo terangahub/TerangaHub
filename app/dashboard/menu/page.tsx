@@ -1,6 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Plus, X, Edit2, Trash2, ImageIcon, Star, ChevronUp, ChevronDown } from "lucide-react";
+import {
+  Plus, X, Edit2, Trash2, ImageIcon, Star, ChevronUp, ChevronDown,
+  UtensilsCrossed, Coffee, Salad, CupSoda, CakeSlice, Drumstick, Beef,
+  Soup, Fish, Pizza, Sandwich, Wine, ClipboardList, Lightbulb,
+  type LucideIcon,
+} from "lucide-react";
 import { useRestaurant } from "@/lib/restaurant-context";
 import {
   fetchMenu, addCategory, deleteCategory, addItem, updateItem, deleteItem,
@@ -8,10 +13,27 @@ import {
   type MenuCat, type MenuDish,
 } from "@/lib/menu";
 
-const EMOJIS = ["🍳","🍽️","🥗","🥤","🍰","🍖","🥩","🥘","🍜","🧆","🫕","🥂","🐟","🍕","🍔","☕"];
+const CAT_ICONS: { key: string; Icon: LucideIcon }[] = [
+  { key: "utensils", Icon: UtensilsCrossed },
+  { key: "coffee",   Icon: Coffee },
+  { key: "salad",    Icon: Salad },
+  { key: "drink",    Icon: CupSoda },
+  { key: "cake",     Icon: CakeSlice },
+  { key: "drumstick",Icon: Drumstick },
+  { key: "beef",     Icon: Beef },
+  { key: "soup",     Icon: Soup },
+  { key: "fish",     Icon: Fish },
+  { key: "pizza",    Icon: Pizza },
+  { key: "sandwich", Icon: Sandwich },
+  { key: "wine",     Icon: Wine },
+];
+const DEFAULT_CAT_ICON = "utensils";
+function iconFor(key: string): LucideIcon {
+  return CAT_ICONS.find((c) => c.key === key)?.Icon ?? UtensilsCrossed;
+}
 
 const xof = (v: number) =>
-  isNaN(v) ? "—" : new Intl.NumberFormat("fr-SN", { style: "currency", currency: "XOF", minimumFractionDigits: 0 }).format(v);
+  isNaN(v) ? "-" : new Intl.NumberFormat("fr-SN", { style: "currency", currency: "XOF", minimumFractionDigits: 0 }).format(v);
 
 /* ── Toggle switch ────────────────────────────────────────── */
 function Toggle({ on, onChange }: { on: boolean; onChange: () => void }) {
@@ -27,7 +49,7 @@ function Toggle({ on, onChange }: { on: boolean; onChange: () => void }) {
 interface ItemDraft { id?: string; name: string; description: string; price: number; available: boolean; special: boolean; }
 function ItemModal({ item, categories, initialCatId, onSave, onClose, busy }: {
   item?: MenuDish;
-  categories: { id: string; name: string; emoji: string }[];
+  categories: { id: string; name: string; icon: string }[];
   initialCatId: string;
   onSave: (i: ItemDraft, catId: string) => void;
   onClose: () => void;
@@ -56,7 +78,7 @@ function ItemModal({ item, categories, initialCatId, onSave, onClose, busy }: {
         </div>
 
         <div style={{ padding: "18px 20px 22px", display: "flex", flexDirection: "column", gap: 14 }}>
-          {/* Photo (placeholder for now — Storage à l'étape 5) */}
+          {/* Photo (placeholder for now - Storage à l'étape 5) */}
           <div style={{ height: 110, borderRadius: 16, border: "2px dashed var(--c-line-2)", background: "var(--c-tint)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 6 }}>
             <div style={{ width: 36, height: 36, borderRadius: 10, background: "var(--c-surface)", display: "flex", alignItems: "center", justifyContent: "center" }}>
               <ImageIcon size={16} style={{ color: "var(--c-accent)" }} />
@@ -67,7 +89,7 @@ function ItemModal({ item, categories, initialCatId, onSave, onClose, busy }: {
           <div>
             <label style={labelSt}>Catégorie *</label>
             <select value={catId} onChange={(e) => setCatId(e.target.value)} style={{ ...inp(), cursor: "pointer" }}>
-              {categories.map((c) => <option key={c.id} value={c.id}>{c.emoji}  {c.name}</option>)}
+              {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           </div>
           <div>
@@ -137,7 +159,7 @@ export default function MenuPage() {
   const [activeId, setActiveId] = useState("");
   const [modal, setModal]   = useState<{ item?: MenuDish; catId: string } | null>(null);
   const [busy, setBusy]     = useState(false);
-  const [newCat, setNewCat] = useState({ name: "", emoji: "🍽️" });
+  const [newCat, setNewCat] = useState({ name: "", icon: DEFAULT_CAT_ICON });
   const [addingCat, setAddingCat] = useState(false);
 
   useEffect(() => {
@@ -151,6 +173,7 @@ export default function MenuPage() {
   }, [rid, rLoading]);
 
   const active = cats.find((c) => c.id === activeId) ?? cats[0];
+  const ActiveIcon = active ? iconFor(active.icon) : UtensilsCrossed;
   const activeItems = active
     ? items.filter((i) => i.categoryId === active.id).sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
     : [];
@@ -222,10 +245,10 @@ export default function MenuPage() {
   }
   async function addCat() {
     if (!rid || !newCat.name.trim()) return;
-    const id = await addCategory(rid, { name: newCat.name.trim(), emoji: newCat.emoji, order: cats.length });
-    setCats((c) => [...c, { id, name: newCat.name.trim(), emoji: newCat.emoji, order: cats.length }]);
+    const id = await addCategory(rid, { name: newCat.name.trim(), icon: newCat.icon, order: cats.length });
+    setCats((c) => [...c, { id, name: newCat.name.trim(), icon: newCat.icon, order: cats.length }]);
     setActiveId(id);
-    setNewCat({ name: "", emoji: "🍽️" });
+    setNewCat({ name: "", icon: DEFAULT_CAT_ICON });
     setAddingCat(false);
   }
   async function removeCat(catId: string) {
@@ -256,9 +279,9 @@ export default function MenuPage() {
           <>
             {/* Tip */}
             <div className="anim-fade-up" style={{ display: "flex", gap: 10, padding: "12px 16px", borderRadius: 14, background: "var(--c-surface)", border: "1px solid var(--c-line)", boxShadow: "var(--s-sm)", marginBottom: 20 }}>
-              <span style={{ fontSize: 15 }}>💡</span>
+              <Lightbulb size={16} style={{ color: "var(--c-accent)", flexShrink: 0 }} />
               <p style={{ fontSize: 13, color: "var(--c-text-2)", lineHeight: 1.5 }}>
-                <strong>Astuce :</strong> si un plat est épuisé, utilisez le bouton <strong>ON/OFF</strong> — il s'affiche « Indisponible » côté client mais reste dans votre carte.
+                <strong>Astuce :</strong> si un plat est épuisé, utilisez le bouton <strong>ON/OFF</strong> - il s'affiche « Indisponible » côté client mais reste dans votre carte.
               </p>
             </div>
 
@@ -271,11 +294,12 @@ export default function MenuPage() {
                   <div className="menu-catlist">
                     {[...cats].sort((a, b) => (a.order ?? 0) - (b.order ?? 0)).map((cat, ci, arr) => {
                       const on = cat.id === activeId;
+                      const CatIcon = iconFor(cat.icon);
                       return (
                         <div key={cat.id} style={{ display: "flex", alignItems: "center", gap: 4, flexShrink: 0 }}>
                           <button onClick={() => setActiveId(cat.id)}
                             style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", borderRadius: 12, cursor: "pointer", textAlign: "left", border: `1px solid ${on ? "var(--c-accent-subtle)" : "transparent"}`, background: on ? "var(--c-accent-faint)" : "transparent", transition: "all 0.15s ease" }}>
-                            <span style={{ fontSize: 16, flexShrink: 0 }}>{cat.emoji}</span>
+                            <CatIcon size={16} strokeWidth={1.75} style={{ color: on ? "var(--c-accent)" : "var(--c-text-3)", flexShrink: 0 }} />
                             <span style={{ flex: 1, minWidth: 0, fontSize: 13.5, fontWeight: on ? 800 : 600, color: on ? "var(--c-accent)" : "var(--c-text-2)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{cat.name}</span>
                             <span className="menu-catcount" style={{ fontSize: 11, fontWeight: 700, padding: "1px 7px", borderRadius: 999, background: on ? "var(--c-accent)" : "var(--c-tint)", color: on ? "white" : "var(--c-text-4)", flexShrink: 0 }}>{items.filter((i) => i.categoryId === cat.id).length}</span>
                           </button>
@@ -296,17 +320,19 @@ export default function MenuPage() {
                   <div style={{ marginTop: 8, paddingTop: 8, borderTop: "1px solid var(--c-line)" }}>
                     {addingCat ? (
                       <div style={{ display: "flex", flexDirection: "column", gap: 8, padding: 4 }}>
-                        <div style={{ display: "flex", gap: 6 }}>
-                          <select value={newCat.emoji} onChange={(e) => setNewCat((n) => ({ ...n, emoji: e.target.value }))}
-                            style={{ padding: "9px 6px", borderRadius: 10, border: "1.5px solid var(--c-line)", background: "var(--c-surface)", fontSize: 16, cursor: "pointer", outline: "none" }}>
-                            {EMOJIS.map((e) => <option key={e} value={e}>{e}</option>)}
-                          </select>
-                          <input autoFocus value={newCat.name} onChange={(e) => setNewCat((n) => ({ ...n, name: e.target.value }))} onKeyDown={(e) => e.key === "Enter" && addCat()}
-                            placeholder="Nom de la catégorie" style={{ flex: 1, minWidth: 0, padding: "9px 12px", borderRadius: 10, border: "1.5px solid var(--c-accent)", background: "var(--c-surface)", fontSize: 13, color: "var(--c-text)", outline: "none", fontFamily: "inherit" }} />
+                        <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
+                          {CAT_ICONS.map(({ key, Icon }) => (
+                            <button key={key} type="button" onClick={() => setNewCat((n) => ({ ...n, icon: key }))} title={key}
+                              style={{ width: 28, height: 28, borderRadius: 8, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", border: `1.5px solid ${newCat.icon === key ? "var(--c-accent)" : "var(--c-line)"}`, background: newCat.icon === key ? "var(--c-accent-faint)" : "var(--c-surface)" }}>
+                              <Icon size={14} style={{ color: newCat.icon === key ? "var(--c-accent)" : "var(--c-text-3)" }} />
+                            </button>
+                          ))}
                         </div>
+                        <input autoFocus value={newCat.name} onChange={(e) => setNewCat((n) => ({ ...n, name: e.target.value }))} onKeyDown={(e) => e.key === "Enter" && addCat()}
+                          placeholder="Nom de la catégorie" style={{ width: "100%", padding: "9px 12px", borderRadius: 10, border: "1.5px solid var(--c-accent)", background: "var(--c-surface)", fontSize: 13, color: "var(--c-text)", outline: "none", fontFamily: "inherit" }} />
                         <div style={{ display: "flex", gap: 6 }}>
                           <button onClick={addCat} style={{ flex: 1, padding: "9px 0", borderRadius: 10, background: "var(--c-accent)", color: "white", border: "none", cursor: "pointer", fontSize: 13, fontWeight: 700 }}>Ajouter</button>
-                          <button onClick={() => { setAddingCat(false); setNewCat({ name: "", emoji: "🍽️" }); }} style={{ padding: "9px 12px", borderRadius: 10, background: "var(--c-tint)", border: "1px solid var(--c-line)", cursor: "pointer", display: "flex", alignItems: "center" }}>
+                          <button onClick={() => { setAddingCat(false); setNewCat({ name: "", icon: DEFAULT_CAT_ICON }); }} style={{ padding: "9px 12px", borderRadius: 10, background: "var(--c-tint)", border: "1px solid var(--c-line)", cursor: "pointer", display: "flex", alignItems: "center" }}>
                             <X size={13} style={{ color: "var(--c-text-3)" }} />
                           </button>
                         </div>
@@ -325,7 +351,7 @@ export default function MenuPage() {
               <div>
                 {cats.length === 0 ? (
                   <div style={{ textAlign: "center", padding: "5rem 2rem", borderRadius: 20, border: "2px dashed var(--c-line-2)", background: "var(--c-tint)" }}>
-                    <p style={{ fontSize: 44, marginBottom: 14 }}>📋</p>
+                    <ClipboardList size={38} strokeWidth={1.5} style={{ color: "var(--c-text-4)", marginBottom: 14 }} />
                     <p style={{ fontWeight: 700, fontSize: 16, color: "var(--c-text)", marginBottom: 8 }}>Commencez votre carte</p>
                     <p style={{ fontSize: 13, color: "var(--c-text-4)" }}>Ajoutez une catégorie à gauche pour commencer</p>
                   </div>
@@ -333,7 +359,7 @@ export default function MenuPage() {
                   <>
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 16, flexWrap: "wrap" }}>
                       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                        <span style={{ fontSize: 22 }}>{active.emoji}</span>
+                        <ActiveIcon size={22} strokeWidth={1.75} style={{ color: "var(--c-accent)" }} />
                         <h2 style={{ fontWeight: 800, fontSize: "clamp(1.2rem,3vw,1.5rem)", color: "var(--c-text)", letterSpacing: "-0.02em" }}>{active.name}</h2>
                         <span style={{ fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: 999, background: "var(--c-tint)", color: "var(--c-text-4)" }}>{activeItems.length}</span>
                       </div>
@@ -344,7 +370,7 @@ export default function MenuPage() {
 
                     {activeItems.length === 0 ? (
                       <div style={{ textAlign: "center", padding: "4rem 2rem", borderRadius: 20, border: "2px dashed var(--c-line-2)", background: "var(--c-tint)" }}>
-                        <span style={{ fontSize: 44, display: "block", marginBottom: 14 }}>{active.emoji}</span>
+                        <ActiveIcon size={38} strokeWidth={1.5} style={{ color: "var(--c-text-4)", marginBottom: 14 }} />
                         <p style={{ fontWeight: 700, fontSize: 16, color: "var(--c-text)", marginBottom: 8 }}>Aucun plat dans « {active.name} »</p>
                         <button onClick={() => setModal({ catId: active.id })} style={{ marginTop: 8, display: "inline-flex", alignItems: "center", gap: 8, padding: "11px 22px", borderRadius: 999, background: "var(--c-accent)", color: "white", fontSize: 14, fontWeight: 700, border: "none", cursor: "pointer" }}>
                           <Plus size={15} /> Ajouter un plat
@@ -388,7 +414,7 @@ export default function MenuPage() {
   );
 }
 
-/* ── Reorder control (stacked ↑ / ↓) ──────────────────────── */
+/* ── Reorder control (stacked up/down) ──────────────────────── */
 function ReorderCtl({ onUp, onDown, isFirst, isLast, dark = false }: {
   onUp: () => void; onDown: () => void; isFirst: boolean; isLast: boolean; dark?: boolean;
 }) {

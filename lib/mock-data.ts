@@ -34,13 +34,13 @@ function img(seed: string) {
   return `https://picsum.photos/seed/${seed}/900/700`;
 }
 
-function photos(base: string) {
+function photos(base: string, name: string) {
   return [
-    { id: `${base}-1`, url: img(`${base}a`), alt: "Photo 1", isOfficial: true },
-    { id: `${base}-2`, url: img(`${base}b`), alt: "Photo 2", isOfficial: true },
-    { id: `${base}-3`, url: img(`${base}c`), alt: "Photo 3", isOfficial: true },
-    { id: `${base}-4`, url: img(`${base}d`), alt: "Photo 4", isOfficial: false, authorName: "Fatou N." },
-    { id: `${base}-5`, url: img(`${base}e`), alt: "Photo 5", isOfficial: false, authorName: "Mamadou D." },
+    { id: `${base}-1`, url: img(`${base}a`), alt: `${name} - salle et ambiance`, isOfficial: true },
+    { id: `${base}-2`, url: img(`${base}b`), alt: `${name} - un plat signature`, isOfficial: true },
+    { id: `${base}-3`, url: img(`${base}c`), alt: `${name} - vue extérieure`, isOfficial: true },
+    { id: `${base}-4`, url: img(`${base}d`), alt: `${name} - photo prise par un client`, isOfficial: false, authorName: "Fatou N." },
+    { id: `${base}-5`, url: img(`${base}e`), alt: `${name} - photo prise par un client`, isOfficial: false, authorName: "Mamadou D." },
   ];
 }
 
@@ -66,7 +66,7 @@ export const listings: Listing[] = [
     category: "restaurants",
     tags: ["Sénégalais", "Terrasse", "Poisson"],
     description:
-      "Une expérience culinaire authentique au cœur de Dakar. Les saveurs de la cuisine sénégalaise traditionnelle dans un cadre chaleureux et décoré avec goût — tissus wax, lumières dorées, musique douce.",
+      "Une expérience culinaire authentique au cœur de Dakar. Les saveurs de la cuisine sénégalaise traditionnelle dans un cadre chaleureux et décoré avec goût - tissus wax, lumières dorées, musique douce.",
     area: "Plateau",
     address: "12 Rue Félix Faure, Plateau, Dakar",
     coordinates: { lat: 14.6937, lng: -17.4441 },
@@ -76,7 +76,7 @@ export const listings: Listing[] = [
     hours: RESTAURANT_HOURS,
     contact: { phone: "+221 77 123 4567", whatsapp: "+221 77 123 4567", website: "https://ledjembe.sn" },
     social: { instagram: "@ledjembe_dakar", facebook: "LedjembeDakar", snapchat: "ledjembe.dakar" },
-    photos: photos("djembe"),
+    photos: photos("djembe", "Le Djembé"),
     avgMealPrice: 4200,
     featured: true,
     reviews: reviews([
@@ -133,7 +133,7 @@ export const listings: Listing[] = [
     hours: { ...RESTAURANT_HOURS, monday: { open: "07:00", close: "20:00", closed: false } },
     contact: { phone: "+221 78 234 5678", whatsapp: "+221 78 234 5678" },
     social: { instagram: "@chezfatoumata", facebook: "ChezFatoumata", snapchat: "chezfatoumata" },
-    photos: photos("fatoumata"),
+    photos: photos("fatoumata", "Chez Fatoumata"),
     avgMealPrice: 2200,
     reviews: reviews([
       { name: "Ibrahima K.", rating: 5, text: "Incontournable de la Médina. Le thiébou yapp est exceptionnel.", month: "02" },
@@ -169,7 +169,7 @@ export const listings: Listing[] = [
     category: "restaurants",
     tags: ["Fruits de mer", "Vue mer", "Romantique"],
     description:
-      "Un restaurant de fruits de mer haut de gamme avec une vue imprenable sur l'Atlantique. Les tables face à l'océan sont réservées mois à l'avance — l'adresse pour les grandes occasions.",
+      "Un restaurant de fruits de mer haut de gamme avec une vue imprenable sur l'Atlantique. Les tables face à l'océan sont réservées mois à l'avance - l'adresse pour les grandes occasions.",
     area: "Almadies",
     address: "Route des Almadies, Dakar",
     coordinates: { lat: 14.7469, lng: -17.5228 },
@@ -179,7 +179,7 @@ export const listings: Listing[] = [
     hours: { ...RESTAURANT_HOURS, monday: { open: "12:00", close: "22:30", closed: true } },
     contact: { phone: "+221 33 820 1234", whatsapp: "+221 33 820 1234", website: "https://oceanbleu.sn", email: "resa@oceanbleu.sn" },
     social: { instagram: "@oceanbleu_dakar", facebook: "OceanBleuDakar", snapchat: "oceanbleu.dk" },
-    photos: photos("ocean"),
+    photos: photos("ocean", "Océan Bleu"),
     avgMealPrice: 18000,
     featured: true,
     reviews: reviews([
@@ -225,7 +225,7 @@ export const listings: Listing[] = [
     category: "restaurants",
     tags: ["Fusion", "Contemporain", "Design"],
     description:
-      "Une cuisine fusion afro-méditerranéenne dans un espace galerie d'art contemporain. Chaque plat est une œuvre — les ingrédients locaux réinterprétés avec une finesse européenne.",
+      "Une cuisine fusion afro-méditerranéenne dans un espace galerie d'art contemporain. Chaque plat est une œuvre - les ingrédients locaux réinterprétés avec une finesse européenne.",
     area: "Fann-Point-E",
     address: "Rue du Docteur Roux, Fann, Dakar",
     coordinates: { lat: 14.7092, lng: -17.4718 },
@@ -235,12 +235,12 @@ export const listings: Listing[] = [
     hours: { ...RESTAURANT_HOURS, monday: { open: "12:00", close: "22:30", closed: true } },
     contact: { phone: "+221 77 456 7890", whatsapp: "+221 77 456 7890", email: "contact@lagalerie.sn" },
     social: { instagram: "@lagalerie_dakar", facebook: "LaGalerieDakar", snapchat: "lagalerie.dk" },
-    photos: photos("galerie"),
+    photos: photos("galerie", "La Galerie"),
     avgMealPrice: 14000,
     featured: true,
     isNew: true,
     reviews: reviews([
-      { name: "Aïcha B.", rating: 5, text: "Le cadre est époustouflant. La cuisine suit — inventive et délicieuse.", month: "05" },
+      { name: "Aïcha B.", rating: 5, text: "Le cadre est époustouflant. La cuisine suit - inventive et délicieuse.", month: "05" },
       { name: "Luc F.", rating: 4, text: "Dîner mémorable. Le thiof en croûte d'épices est exceptionnel.", month: "04" },
       { name: "Khadija M.", rating: 5, text: "L'alliance de l'art et de la gastronomie. Dakar avait besoin de ça.", month: "03" },
     ]),

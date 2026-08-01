@@ -101,7 +101,7 @@ export function getLiveStatusFr(hours: WeeklyHours): { open: boolean; text: stri
 
   if (open) return { open: true, text: `Ferme à ${dh.close}` };
 
-  // Closed — find next opening
+  // Closed - find next opening
   if (!dh.closed) {
     const cur = now.getHours() * 60 + now.getMinutes();
     const [oh, om] = dh.open.split(":").map(Number);

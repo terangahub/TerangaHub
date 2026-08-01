@@ -23,7 +23,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
         <div className="page-wrap page-pad" style={{ padding: "3rem var(--page-x)" }}>
           <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "4rem", flexWrap: "wrap" }}>
             <div>
-              <p style={{ fontWeight: 800, fontSize: 18, color: "var(--c-text)", marginBottom: 4 }}>
+              <p className="ts-display" style={{ fontSize: 20, color: "var(--c-text)", marginBottom: 6 }}>
                 Teranga<span style={{ color: "var(--c-accent)" }}>Spot</span>
               </p>
               <p style={{ fontSize: 13, color: "var(--c-text-4)" }}>Discovering Dakar, together.</p>
@@ -46,7 +46,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
           </div>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 40, paddingTop: 24, borderTop: "1px solid var(--c-line)", fontSize: 12, color: "var(--c-text-4)", flexWrap: "wrap", gap: 8 }}>
             <p>© 2026 Teranga Spot. Tous droits réservés.</p>
-            <p>Fait avec soin à Dakar 🇸🇳</p>
+            <p>Fait avec soin à Dakar</p>
           </div>
         </div>
       </footer>

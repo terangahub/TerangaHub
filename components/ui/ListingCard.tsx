@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import Image from "next/image";
 import { Heart, MapPin, Star } from "lucide-react";
 import { useState } from "react";
 import type { Listing } from "@/lib/types";
@@ -22,15 +23,6 @@ const imgBox = (ratio: string): React.CSSProperties => ({
   background: "var(--c-tint)",          /* placeholder while loading */
   flexShrink: 0,
 });
-
-const imgStyle: React.CSSProperties = {
-  position: "absolute",
-  inset: 0,
-  width: "100%",
-  height: "100%",
-  objectFit: "cover",
-  display: "block",
-};
 
 const overlayBottom: React.CSSProperties = {
   position: "absolute",
@@ -58,6 +50,7 @@ export default function ListingCard({ listing, userCoords, variant = "default" }
         height: 32,
         borderRadius: "50%",
         background: "rgba(255,255,255,0.88)",
+        backdropFilter: "blur(6px)",
         border: "none",
         cursor: "pointer",
         display: "flex",
@@ -125,7 +118,9 @@ export default function ListingCard({ listing, userCoords, variant = "default" }
               position: "relative",
             }}
           >
-            <img src={photo?.url} alt={listing.name} style={imgStyle} />
+            {photo?.url && (
+              <Image src={photo.url} alt={photo.alt || listing.name} fill sizes="68px" style={{ objectFit: "cover" }} />
+            )}
           </div>
 
           {/* Text */}
@@ -175,7 +170,9 @@ export default function ListingCard({ listing, userCoords, variant = "default" }
           }}
         >
           <div style={{ ...imgBox("16/7"), borderRadius: 0 }}>
-            <img src={photo?.url} alt={listing.name} style={imgStyle} />
+            {photo?.url && (
+              <Image src={photo.url} alt={photo.alt || listing.name} fill sizes="(max-width: 768px) 100vw, 900px" style={{ objectFit: "cover" }} />
+            )}
             <div style={overlayBottom} />
             <SaveBtn />
 
@@ -238,7 +235,9 @@ export default function ListingCard({ listing, userCoords, variant = "default" }
       >
         {/* Image */}
         <div style={imgBox("4/3")}>
-          <img src={photo?.url} alt={listing.name} style={{ ...imgStyle, transition: "transform 0.5s ease" }} />
+          {photo?.url && (
+            <Image src={photo.url} alt={photo.alt || listing.name} fill sizes="(max-width: 640px) 92vw, (max-width: 1024px) 40vw, 260px" style={{ objectFit: "cover", transition: "transform 0.5s ease" }} />
+          )}
           <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to top, rgba(0,0,0,.12) 0%, transparent 50%)", pointerEvents: "none" }} />
           <SaveBtn />
           <div style={{ position: "absolute", top: 10, left: 10 }}><OpenPill /></div>

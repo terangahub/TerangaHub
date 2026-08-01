@@ -35,7 +35,7 @@ export default function MenuSection({ menu }: { menu: MenuCategory[] }) {
         })}
       </div>
 
-      {/* Items — elegant menu rows */}
+      {/* Items - elegant menu rows */}
       <div>
         {cat?.items.map((item, i) => {
           const unavailable = item.available === false;

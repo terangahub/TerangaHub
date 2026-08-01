@@ -260,7 +260,7 @@ export default function AuthPage() {
       {mode === "signin" && (
         <div style={card} className="anim-scale-in">
           <h1 style={{ fontWeight: 800, fontSize: 22, color: "var(--c-text)", marginBottom: 4, letterSpacing: "-0.02em" }}>Connexion</h1>
-          <p style={{ fontSize: 14, color: "var(--c-text-3)", marginBottom: 24 }}>Bon retour sur Teranga Spot 👋</p>
+          <p style={{ fontSize: 14, color: "var(--c-text-3)", marginBottom: 24 }}>Bon retour sur Teranga Spot</p>
 
           {/* User / Restaurant toggle */}
           <div
@@ -305,7 +305,7 @@ export default function AuthPage() {
               </button>
             </div>
 
-            <SubmitBtn label={busy ? "Connexion…" : signinTab === "restaurant" ? "Accéder au tableau de bord →" : "Se connecter"} />
+            <SubmitBtn label={busy ? "Connexion…" : signinTab === "restaurant" ? "Accéder au tableau de bord" : "Se connecter"} />
           </form>
 
           <div style={{ margin: "20px 0" }}><OrDivider /></div>
@@ -322,7 +322,7 @@ export default function AuthPage() {
       )}
 
       {/* ════════════════════════════════════════════════
-          SIGN UP — choose type
+          SIGN UP - choose type
       ════════════════════════════════════════════════ */}
       {mode === "signup" && (
         <div style={card} className="anim-scale-in">
@@ -516,7 +516,7 @@ export default function AuthPage() {
                 ))}
               </div>
 
-              <SubmitBtn label="Continuer →" />
+              <SubmitBtn label="Continuer" />
             </form>
           ) : (
             /* ── Step 2: Email + Password ─────────────── */
@@ -566,13 +566,13 @@ export default function AuthPage() {
                   background: "var(--c-accent-faint)", border: "1px solid var(--c-accent-subtle)",
                 }}
               >
-                <p style={{ fontSize: 12, fontWeight: 700, color: "var(--c-accent)", marginBottom: 6 }}>📋 Récapitulatif</p>
+                <p style={{ fontSize: 12, fontWeight: 700, color: "var(--c-accent)", marginBottom: 6 }}>Récapitulatif</p>
                 <p style={{ fontSize: 13, color: "var(--c-text-2)", fontWeight: 600 }}>{rName}</p>
                 <p style={{ fontSize: 12, color: "var(--c-text-3)", marginTop: 2 }}>{rAddress}</p>
                 <p style={{ fontSize: 12, color: "var(--c-text-4)", marginTop: 2 }}>{rPhones[0]}</p>
               </div>
 
-              <SubmitBtn label={busy ? "Création…" : "Créer mon restaurant 🎉"} />
+              <SubmitBtn label={busy ? "Création…" : "Créer mon restaurant"} />
 
               <p style={{ fontSize: 11, color: "var(--c-text-4)", textAlign: "center", lineHeight: 1.6 }}>
                 En vous inscrivant, vous acceptez nos <span style={{ color: "var(--c-accent)", cursor: "pointer" }}>Conditions d'utilisation</span> et notre <span style={{ color: "var(--c-accent)", cursor: "pointer" }}>Politique de confidentialité</span>
