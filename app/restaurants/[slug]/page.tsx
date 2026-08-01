@@ -10,10 +10,7 @@ import { getListingBySlug } from "@/lib/mock-data";
 import { getLiveStatusFr } from "@/lib/utils";
 import HoursTable from "@/components/listing/HoursTable";
 
-const xof = (n: number) =>
-  new Intl.NumberFormat("fr-SN", { style: "currency", currency: "XOF", minimumFractionDigits: 0 }).format(n);
-
-const CAT_LABEL: Record<string, string> = { restaurants: "Restaurants", hotels: "Hôtels", activities: "Activités" };
+const CAT_LABEL: Record<string, string> = { restaurants: "Restaurants" };
 
 /* ── Brand icons ──────────────────────────────────────────── */
 function IgIcon({ s = 16 }: { s?: number }) {
@@ -57,7 +54,6 @@ export default function DetailPage({ params }: { params: Promise<{ slug: string 
   const { slug } = use(params);
   const listing = getListingBySlug(slug);
 
-  const [tab, setTab]         = useState("");
   const [gallery, setGallery] = useState<number | null>(null);
   const [heroIdx, setHeroIdx] = useState(0);
 
@@ -67,13 +63,6 @@ export default function DetailPage({ params }: { params: Promise<{ slug: string 
   const photos  = listing.photos;
   const heroImg = photos[heroIdx] ?? photos[0];
   const features = Array.from(new Set([...(listing.tags ?? []), ...(listing.amenities ?? [])]));
-
-  // Section tabs — Menu lives in its own full page (via "Voir le menu" button)
-  const tabs: { id: string; label: string }[] = [
-    { id: "hours",  label: "Horaires" },
-    { id: "photos", label: "Photos" },
-  ];
-  const active = tab || tabs[0].id;
 
   return (
     <div style={{ maxWidth: 1100, margin: "0 auto", padding: "1.5rem clamp(1.25rem,4vw,2.5rem) 4rem" }}>
@@ -123,7 +112,9 @@ export default function DetailPage({ params }: { params: Promise<{ slug: string 
               {photos.map((p, i) => (
                 <button
                   key={p.id}
-                  onClick={() => setHeroIdx(i)}
+                  /* 1er clic : afficher en grand · 2e clic sur l'active : ouvrir la galerie */
+                  onClick={() => (i === heroIdx ? setGallery(i) : setHeroIdx(i))}
+                  title={i === heroIdx ? "Voir en plein écran" : p.alt}
                   style={{
                     flexShrink: 0, width: 74, height: 58, borderRadius: 12, overflow: "hidden",
                     border: `2px solid ${i === heroIdx ? "var(--c-accent)" : "transparent"}`,
@@ -221,51 +212,10 @@ export default function DetailPage({ params }: { params: Promise<{ slug: string 
         </div>
       </div>
 
-      {/* ══ SECTION BUTTONS ════════════════════════════════════ */}
-      <div style={{ display: "flex", gap: 8, overflowX: "auto", msOverflowStyle: "none", scrollbarWidth: "none", marginBottom: 20 }}>
-        {tabs.map((t) => {
-          const on = active === t.id;
-          return (
-            <button
-              key={t.id}
-              onClick={() => setTab(t.id)}
-              style={{
-                flexShrink: 0, padding: "11px 20px", borderRadius: 13,
-                fontSize: 13.5, fontWeight: 700, cursor: "pointer",
-                letterSpacing: "-0.01em",
-                border: `1.5px solid ${on ? "var(--c-accent)" : "var(--c-line-2)"}`,
-                background: on ? "var(--c-accent)" : "var(--c-surface)",
-                color: on ? "white" : "var(--c-text-2)",
-                boxShadow: on ? "0 4px 14px rgba(176,114,66,0.26)" : "none",
-                transition: "all 0.18s ease",
-              }}
-            >
-              {t.label}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* ══ ACTIVE SECTION ═════════════════════════════════════ */}
-      <div key={active} className="anim-fade-up" style={{ background: "var(--c-surface)", borderRadius: 22, border: "1px solid var(--c-line)", boxShadow: "var(--s-sm)", padding: "clamp(1.25rem,3vw,2rem)" }}>
-
-        {active === "hours" && (
-          <div style={{ maxWidth: 480 }}><HoursTable hours={listing.hours} /></div>
-        )}
-
-        {active === "photos" && (
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 10 }}>
-            {photos.map((p, i) => (
-              <button key={p.id} onClick={() => setGallery(i)} style={{ border: "none", padding: 0, cursor: "pointer", overflow: "hidden", borderRadius: 14, position: "relative", aspectRatio: "1", background: "var(--c-tint)" }}>
-                <img src={p.url} alt={p.alt} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", transition: "transform 0.4s ease" }}
-                  onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.transform = "scale(1.06)")}
-                  onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.transform = "scale(1)")}
-                />
-              </button>
-            ))}
-          </div>
-        )}
-
+      {/* ══ HORAIRES ══════════════════════════════════════════ */}
+      <div className="anim-fade-up" style={{ background: "var(--c-surface)", borderRadius: 22, border: "1px solid var(--c-line)", boxShadow: "var(--s-sm)", padding: "clamp(1.25rem,3vw,2rem)" }}>
+        <p style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.09em", color: "var(--c-text-4)", marginBottom: 14 }}>Horaires</p>
+        <div style={{ maxWidth: 480 }}><HoursTable hours={listing.hours} /></div>
       </div>
 
       {/* ══ TRUST BADGE (compact, bottom) ══════════════════════ */}
