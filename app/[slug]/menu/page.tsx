@@ -10,6 +10,13 @@ import { getHoursStatusFr, type WeeklyHours, type SpecialDay } from "@/lib/hours
 const xof = (n: number) =>
   new Intl.NumberFormat("fr-SN", { style: "currency", currency: "XOF", minimumFractionDigits: 0 }).format(n);
 
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("Firestore lookup timed out")), ms);
+    promise.then((v) => { clearTimeout(timer); resolve(v); }, (e) => { clearTimeout(timer); reject(e); });
+  });
+}
+
 function catIcon(name: string) {
   const n = name.toLowerCase();
   if (/grill|viande|brochet|poulet|agneau|bœuf|boeuf/.test(n)) return Drumstick;
@@ -43,11 +50,13 @@ export default function FullMenuPage({ params }: { params: Promise<{ slug: strin
       setLoading(true);
       let v: MenuView | null = null;
 
-      // 1) Try Firestore (real restaurants)
+      // 1) Try Firestore (real restaurants) — race against a short timeout
+      // so an unreachable/slow backend can't stall the page for ~10s+
+      // before falling back to the mock demo data.
       try {
-        const r = await getRestaurantBySlug(slug) as Record<string, unknown> | null;
+        const r = await withTimeout(getRestaurantBySlug(slug), 1500) as Record<string, unknown> | null;
         if (r) {
-          const { categories, items } = await fetchMenu(r.id as string);
+          const { categories, items } = await withTimeout(fetchMenu(r.id as string), 1500);
           const weekly = r.hours as WeeklyHours | undefined;
           const st = weekly ? getHoursStatusFr(weekly, (r.specialHours as SpecialDay[] | undefined) ?? []) : null;
           v = {
