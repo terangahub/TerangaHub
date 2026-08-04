@@ -1,7 +1,7 @@
 "use client";
 import { use, useState, useEffect } from "react";
 import Link from "next/link";
-import { ChevronLeft, Star, MapPin, Phone } from "lucide-react";
+import { ChevronLeft, Star, MapPin, Phone, Drumstick, Fish, Salad, CupSoda, CakeSlice, Soup, Wheat, UtensilsCrossed, ClipboardList } from "lucide-react";
 import { getListingBySlug } from "@/lib/mock-data";
 import { getLiveStatusFr } from "@/lib/utils";
 import { getRestaurantBySlug, fetchMenu } from "@/lib/menu";
@@ -12,14 +12,14 @@ const xof = (n: number) =>
 
 function catIcon(name: string) {
   const n = name.toLowerCase();
-  if (/grill|viande|brochet|poulet|agneau|bœuf|boeuf/.test(n)) return "🍖";
-  if (/poisson|mer|fruits de mer|thiof|homard|crevette/.test(n)) return "🐟";
-  if (/entrée|entree|salade/.test(n)) return "🥗";
-  if (/boisson|vin|cocktail|jus/.test(n)) return "🥤";
-  if (/dessert|sucr/.test(n)) return "🍰";
-  if (/sauce|mijot/.test(n)) return "🥘";
-  if (/accompagn|riz/.test(n)) return "🍚";
-  return "🍽️";
+  if (/grill|viande|brochet|poulet|agneau|bœuf|boeuf/.test(n)) return Drumstick;
+  if (/poisson|mer|fruits de mer|thiof|homard|crevette/.test(n)) return Fish;
+  if (/entrée|entree|salade/.test(n)) return Salad;
+  if (/boisson|vin|cocktail|jus/.test(n)) return CupSoda;
+  if (/dessert|sucr/.test(n)) return CakeSlice;
+  if (/sauce|mijot/.test(n)) return Soup;
+  if (/accompagn|riz/.test(n)) return Wheat;
+  return UtensilsCrossed;
 }
 
 interface ViewDish { id: string; name: string; description: string; price: number; tags?: string[]; available: boolean; photo?: string; }
@@ -126,7 +126,7 @@ export default function FullMenuPage({ params }: { params: Promise<{ slug: strin
   if (!view) {
     return (
       <div style={{ maxWidth: 1040, margin: "0 auto", padding: "5rem 2rem", textAlign: "center" }}>
-        <p style={{ fontSize: 40, marginBottom: 12 }}>🍽️</p>
+        <UtensilsCrossed size={36} strokeWidth={1.5} style={{ color: "var(--c-text-4)", marginBottom: 12 }} />
         <p style={{ fontWeight: 800, fontSize: 20, color: "var(--c-text)", marginBottom: 6 }}>Menu introuvable</p>
         <p style={{ fontSize: 14, color: "var(--c-text-3)" }}>Ce restaurant n'existe pas ou n'a pas encore de carte.</p>
       </div>
@@ -139,14 +139,14 @@ export default function FullMenuPage({ params }: { params: Promise<{ slug: strin
     <div style={{ maxWidth: 1040, margin: "0 auto", padding: "0 clamp(1rem,4vw,2.5rem) 4rem" }}>
 
       {/* ══ HEADER ═════════════════════════════════════════════ */}
-      <div style={{ marginTop: 12, borderRadius: 24, overflow: "hidden", border: "1px solid var(--c-line)", background: `radial-gradient(ellipse 90% 120% at 12% 0%, rgba(176,114,66,0.15) 0%, transparent 58%), linear-gradient(180deg, var(--c-accent-faint) 0%, var(--c-surface) 100%)`, boxShadow: "var(--s-sm)", padding: "clamp(1.5rem,4vw,2.25rem) clamp(1.25rem,4vw,2.5rem)" }}>
+      <div style={{ marginTop: 12, borderRadius: 24, overflow: "hidden", border: "1px solid var(--c-line)", background: `radial-gradient(ellipse 90% 120% at 12% 0%, color-mix(in srgb, var(--c-accent) 15%, transparent) 0%, transparent 58%), linear-gradient(180deg, var(--c-accent-faint) 0%, var(--c-surface) 100%)`, boxShadow: "var(--s-sm)", padding: "clamp(1.5rem,4vw,2.25rem) clamp(1.25rem,4vw,2.5rem)" }}>
         <Link href={`/restaurants/${view.slug}`} style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: 12.5, color: "var(--c-text-3)", textDecoration: "none", fontWeight: 600, marginBottom: 14 }}>
           <ChevronLeft size={14} /> Retour à la fiche
         </Link>
         <p style={{ fontSize: 12, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.16em", color: "var(--c-accent)", marginBottom: 8 }}>
           La Carte · {totalDishes} plats
         </p>
-        <h1 style={{ fontWeight: 800, fontSize: "clamp(1.9rem,5vw,3rem)", color: "var(--c-text)", letterSpacing: "-0.03em", lineHeight: 1.05, marginBottom: 12 }}>{view.name}</h1>
+        <h1 className="ts-display" style={{ fontSize: "clamp(2rem,5vw,3.25rem)", color: "var(--c-text)", lineHeight: 1.03, marginBottom: 12 }}>{view.name}</h1>
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px 16px" }}>
           {view.rating !== undefined && (
             <>
@@ -177,7 +177,7 @@ export default function FullMenuPage({ params }: { params: Promise<{ slug: strin
       {/* ══ EMPTY MENU ════════════════════════════════════════ */}
       {totalDishes === 0 ? (
         <div style={{ marginTop: 24, padding: "3rem 2rem", textAlign: "center", borderRadius: 20, background: "var(--c-surface)", border: "1px solid var(--c-line)" }}>
-          <p style={{ fontSize: 32, marginBottom: 10 }}>📋</p>
+          <ClipboardList size={30} strokeWidth={1.5} style={{ color: "var(--c-text-4)", marginBottom: 10 }} />
           <p style={{ fontWeight: 700, fontSize: 16, color: "var(--c-text)" }}>La carte arrive bientôt</p>
           <p style={{ fontSize: 13, color: "var(--c-text-4)", marginTop: 4 }}>Ce restaurant n'a pas encore ajouté de plats.</p>
         </div>
@@ -190,10 +190,11 @@ export default function FullMenuPage({ params }: { params: Promise<{ slug: strin
               <div className="menu-catlist">
                 {view.menu.map((c) => {
                   const on = active === c.id;
+                  const CatIcon = catIcon(c.name);
                   return (
                     <button key={c.id} onClick={() => jump(c.id)}
                       style={{ flexShrink: 0, display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", borderRadius: 12, cursor: "pointer", textAlign: "left", border: `1px solid ${on ? "var(--c-accent-subtle)" : "transparent"}`, background: on ? "var(--c-accent-faint)" : "transparent", transition: "all 0.15s ease", whiteSpace: "nowrap" }}>
-                      <span style={{ fontSize: 16 }}>{catIcon(c.name)}</span>
+                      <CatIcon size={16} style={{ color: on ? "var(--c-accent)" : "var(--c-text-3)", flexShrink: 0 }} />
                       <span style={{ flex: 1, fontSize: 13.5, fontWeight: on ? 800 : 600, color: on ? "var(--c-accent)" : "var(--c-text-2)" }}>{c.name}</span>
                       <span className="menu-catcount" style={{ fontSize: 11, fontWeight: 700, padding: "1px 7px", borderRadius: 999, background: on ? "var(--c-accent)" : "var(--c-tint)", color: on ? "white" : "var(--c-text-4)" }}>{c.items.length}</span>
                     </button>
@@ -205,11 +206,13 @@ export default function FullMenuPage({ params }: { params: Promise<{ slug: strin
 
           {/* ── Right: dishes ────────────────────────────────── */}
           <div>
-            {view.menu.map((cat) => (
+            {view.menu.map((cat) => {
+              const CatIcon = catIcon(cat.name);
+              return (
               <section key={cat.id} id={cat.id} style={{ scrollMarginTop: 80, marginBottom: "2.5rem" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 14 }}>
-                  <span style={{ fontSize: 22 }}>{catIcon(cat.name)}</span>
-                  <h2 style={{ fontWeight: 800, fontSize: "clamp(1.3rem,3vw,1.6rem)", color: "var(--c-text)", letterSpacing: "-0.02em" }}>{cat.name}</h2>
+                  <CatIcon size={22} strokeWidth={1.75} style={{ color: "var(--c-accent)" }} />
+                  <h2 className="ts-display" style={{ fontSize: "clamp(1.4rem,3vw,1.75rem)", color: "var(--c-text)" }}>{cat.name}</h2>
                   <div style={{ flex: 1, height: 1, background: "var(--c-line)" }} />
                 </div>
 
@@ -222,7 +225,7 @@ export default function FullMenuPage({ params }: { params: Promise<{ slug: strin
                           {item.photo ? (
                             <img src={item.photo} alt={item.name} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", filter: unavailable ? "grayscale(0.7)" : "none" }} />
                           ) : (
-                            <span aria-hidden style={{ fontSize: 26, opacity: unavailable ? 0.4 : 0.65 }}>{catIcon(cat.name)}</span>
+                            <CatIcon size={24} strokeWidth={1.5} style={{ color: "var(--c-text-4)", opacity: unavailable ? 0.5 : 0.8 }} aria-hidden />
                           )}
                         </div>
                         <div style={{ flex: 1, minWidth: 0 }}>
@@ -244,7 +247,8 @@ export default function FullMenuPage({ params }: { params: Promise<{ slug: strin
                   })}
                 </div>
               </section>
-            ))}
+              );
+            })}
 
             {/* Footer CTA */}
             <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 14, padding: "1.75rem 1.5rem", borderRadius: 20, background: "var(--c-tint)", border: "1px solid var(--c-line)", textAlign: "center" }}>
@@ -252,7 +256,7 @@ export default function FullMenuPage({ params }: { params: Promise<{ slug: strin
                 Une envie ? Appelez <strong style={{ color: "var(--c-text)" }}>{view.name}</strong> pour réserver.
               </p>
               {view.phone && (
-                <a href={`tel:${view.phone}`} style={{ display: "flex", alignItems: "center", gap: 8, padding: "11px 22px", borderRadius: 13, background: "var(--c-accent)", color: "white", fontSize: 14, fontWeight: 700, textDecoration: "none", boxShadow: "0 5px 16px rgba(176,114,66,0.28)" }}>
+                <a href={`tel:${view.phone}`} style={{ display: "flex", alignItems: "center", gap: 8, padding: "11px 22px", borderRadius: 13, background: "var(--c-accent)", color: "white", fontSize: 14, fontWeight: 700, textDecoration: "none", boxShadow: "0 5px 16px color-mix(in srgb, var(--c-accent) 28%, transparent)" }}>
                   <Phone size={15} /> Appeler le restaurant
                 </a>
               )}

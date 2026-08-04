@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect, useRef, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { Search, X } from "lucide-react";
+import { Search, X, SearchX } from "lucide-react";
 import { searchListings, listings } from "@/lib/mock-data";
 import type { Listing } from "@/lib/types";
 import ListingCard from "@/components/ui/ListingCard";
@@ -51,12 +51,12 @@ function Inner() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && go(query)}
-              placeholder="Restaurants, hotels, activities…"
+              placeholder="Restaurant, quartier, plat…"
               className="flex-1 bg-transparent outline-none text-[15px]"
               style={{ color: "var(--c-text)" }}
             />
             {query && (
-              <button onClick={() => { setQuery(""); setResults(null); router.push("/search"); }}>
+              <button onClick={() => { setQuery(""); setResults(null); router.push("/search"); }} aria-label="Effacer">
                 <X size={14} style={{ color: "var(--c-text-4)" }} />
               </button>
             )}
@@ -66,7 +66,7 @@ function Inner() {
             className="px-6 text-[14px] font-semibold text-white transition-all active:scale-95"
             style={{ background: "var(--c-accent)", borderRadius: "0 var(--r-xl) var(--r-xl) 0" }}
           >
-            Search
+            Rechercher
           </button>
         </div>
       </div>
@@ -76,7 +76,7 @@ function Inner() {
         <div className="space-y-9 pb-14">
           {RECENT.length > 0 && (
             <section>
-              <p className="text-[11px] font-bold uppercase tracking-widest mb-3" style={{ color: "var(--c-text-4)" }}>Recent</p>
+              <p className="text-[11px] font-bold uppercase tracking-widest mb-3" style={{ color: "var(--c-text-4)" }}>Récentes</p>
               <div className="flex flex-wrap gap-2">
                 {RECENT.map((t) => (
                   <button
@@ -92,7 +92,7 @@ function Inner() {
             </section>
           )}
           <section>
-            <p className="text-[11px] font-bold uppercase tracking-widest mb-3" style={{ color: "var(--c-text-4)" }}>Trending</p>
+            <p className="text-[11px] font-bold uppercase tracking-widest mb-3" style={{ color: "var(--c-text-4)" }}>Tendances</p>
             <div className="flex flex-wrap gap-2">
               {TRENDING.map((t) => (
                 <button
@@ -107,7 +107,7 @@ function Inner() {
             </div>
           </section>
           <section>
-            <p className="text-[11px] font-bold uppercase tracking-widest mb-4" style={{ color: "var(--c-text-4)" }}>Browse all</p>
+            <p className="text-[11px] font-bold uppercase tracking-widest mb-4" style={{ color: "var(--c-text-4)" }}>Tout parcourir</p>
             <div className="space-y-1">
               {listings.slice(0, 6).map((l) => <ListingCard key={l.id} listing={l} variant="compact" />)}
             </div>
@@ -118,9 +118,9 @@ function Inner() {
       {/* No results */}
       {filtered !== null && filtered.length === 0 && (
         <div className="text-center py-20">
-          <p className="text-[40px] mb-3">🔍</p>
-          <p className="font-bold text-[18px] mb-1.5" style={{ color: "var(--c-text)" }}>No results</p>
-          <p className="text-[14px]" style={{ color: "var(--c-text-3)" }}>Try different keywords or browse by category</p>
+          <SearchX size={36} strokeWidth={1.5} className="mb-3" style={{ color: "var(--c-text-4)", display: "inline-block" }} aria-hidden />
+          <p className="ts-display text-[19px] mb-1.5" style={{ color: "var(--c-text)" }}>Aucun résultat</p>
+          <p className="text-[14px]" style={{ color: "var(--c-text-3)" }}>Essayez d&apos;autres mots-clés</p>
         </div>
       )}
 
@@ -128,7 +128,7 @@ function Inner() {
       {filtered !== null && filtered.length > 0 && (
         <div className="pb-14">
           <p className="text-[12px] mb-5" style={{ color: "var(--c-text-4)" }}>
-            {filtered.length} result{filtered.length !== 1 ? "s" : ""} for &ldquo;{query}&rdquo;
+            {filtered.length} résultat{filtered.length !== 1 ? "s" : ""} pour &ldquo;{query}&rdquo;
           </p>
           {filtered[0] && <div className="mb-4"><ListingCard listing={filtered[0]} variant="wide" /></div>}
           {filtered.length > 1 && (
