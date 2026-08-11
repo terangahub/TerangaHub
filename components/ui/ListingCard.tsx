@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import Image from "next/image";
 import { MapPin } from "lucide-react";
 import type { Listing } from "@/lib/types";
 import { priceLevelLabel, isOpenNow } from "@/lib/utils";
@@ -19,15 +20,6 @@ const imgBox = (ratio: string): React.CSSProperties => ({
   background: "var(--c-tint)",          /* placeholder while loading */
   flexShrink: 0,
 });
-
-const imgStyle: React.CSSProperties = {
-  position: "absolute",
-  inset: 0,
-  width: "100%",
-  height: "100%",
-  objectFit: "cover",
-  display: "block",
-};
 
 const overlayBottom: React.CSSProperties = {
   position: "absolute",
@@ -56,7 +48,7 @@ export default function ListingCard({ listing, variant = "default" }: Props) {
       }}
     >
       <span style={{ width: 5, height: 5, borderRadius: "50%", background: open ? "var(--c-green)" : "var(--c-red)", flexShrink: 0 }} />
-      {open ? "Open" : "Closed"}
+      {open ? "Ouvert" : "Fermé"}
     </span>
   );
 
@@ -88,7 +80,9 @@ export default function ListingCard({ listing, variant = "default" }: Props) {
               position: "relative",
             }}
           >
-            <img src={photo?.url} alt={listing.name} style={imgStyle} />
+            {photo?.url && (
+              <Image src={photo.url} alt={photo.alt || listing.name} fill sizes="68px" style={{ objectFit: "cover" }} />
+            )}
           </div>
 
           {/* Text */}
@@ -134,7 +128,9 @@ export default function ListingCard({ listing, variant = "default" }: Props) {
           }}
         >
           <div style={{ ...imgBox("16/7"), borderRadius: 0 }}>
-            <img src={photo?.url} alt={listing.name} style={imgStyle} />
+            {photo?.url && (
+              <Image src={photo.url} alt={photo.alt || listing.name} fill sizes="(max-width: 768px) 100vw, 900px" style={{ objectFit: "cover" }} />
+            )}
             <div style={overlayBottom} />
 
             {/* Top-left badge */}
@@ -147,7 +143,7 @@ export default function ListingCard({ listing, variant = "default" }: Props) {
                   <span key={t} style={{ fontSize: 10, fontWeight: 600, color: "rgba(255,255,255,0.75)", textTransform: "uppercase", letterSpacing: "0.08em" }}>{t}</span>
                 ))}
               </div>
-              <h3 style={{ fontWeight: 700, color: "white", fontSize: "clamp(1.25rem, 2.5vw, 1.875rem)", lineHeight: 1.2, marginBottom: 8 }}>
+              <h3 className="ts-display" style={{ color: "white", fontSize: "clamp(1.25rem, 2.5vw, 1.875rem)", lineHeight: 1.2, marginBottom: 8 }}>
                 {listing.name}
               </h3>
               <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
@@ -190,7 +186,9 @@ export default function ListingCard({ listing, variant = "default" }: Props) {
       >
         {/* Image */}
         <div style={imgBox("4/3")}>
-          <img src={photo?.url} alt={listing.name} style={{ ...imgStyle, transition: "transform 0.5s ease" }} />
+          {photo?.url && (
+            <Image src={photo.url} alt={photo.alt || listing.name} fill sizes="(max-width: 640px) 92vw, (max-width: 1024px) 40vw, 260px" style={{ objectFit: "cover", transition: "transform 0.5s ease" }} />
+          )}
           <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to top, rgba(0,0,0,.12) 0%, transparent 50%)", pointerEvents: "none" }} />
           <div style={{ position: "absolute", top: 10, left: 10 }}><OpenPill /></div>
         </div>

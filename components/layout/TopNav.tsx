@@ -3,12 +3,13 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Search, MapPin, User, X, ChevronDown, Check } from "lucide-react";
 import { useState } from "react";
+import ThemeToggle from "@/components/ui/ThemeToggle";
 
 const NAV = [
   { href: "/restaurants", label: "Restaurants" },
 ];
 
-/* Sénégal locations — used as a location filter */
+/* Sénégal locations - used as a location filter */
 const DAKAR_AREAS = [
   "Plateau", "Médina", "Almadies", "Ngor", "Yoff", "Ouakam",
   "Mermoz", "Point-E", "Fann", "Sacré-Cœur", "Parcelles Assainies",
@@ -36,7 +37,7 @@ export default function TopNav() {
     }
   }
 
-  /* Transparent liquid-glass bar — constant, no scroll flip */
+  /* Transparent liquid-glass bar - constant, no scroll flip */
   const glassStyle: React.CSSProperties = {
     background: "transparent",
     backdropFilter: "blur(10px)",
@@ -48,18 +49,9 @@ export default function TopNav() {
     display: "flex", alignItems: "center", gap: 6,
     padding: "7px 14px", borderRadius: 999,
     fontSize: 13, fontWeight: 600, cursor: "pointer",
-    background: "rgba(0,0,0,0.06)", color: "var(--c-text)",
-    border: "1px solid rgba(0,0,0,0.08)",
+    background: "var(--c-glass)", color: "var(--c-text)",
+    border: "1px solid var(--c-glass-border)",
     transition: "background 0.15s ease", textDecoration: "none",
-  };
-
-  const iconBtn: React.CSSProperties = {
-    width: 34, height: 34, borderRadius: "50%",
-    display: "flex", alignItems: "center", justifyContent: "center",
-    background: "rgba(0,0,0,0.06)", color: "var(--c-text-2)",
-    border: "1px solid rgba(0,0,0,0.08)", cursor: "pointer",
-    textDecoration: "none", flexShrink: 0,
-    transition: "background 0.15s ease, transform 0.15s ease",
   };
 
   const filteredDakar  = DAKAR_AREAS.filter((a) => a.toLowerCase().includes(locFilter.toLowerCase()));
@@ -87,19 +79,19 @@ export default function TopNav() {
 
   return (
     <header className="sticky top-0 z-40" style={glassStyle}>
-      <div className="page-wrap page-pad" style={{ height: 58, display: "flex", alignItems: "center", gap: 20 }}>
+      <div className="page-wrap page-pad flex items-center gap-2 sm:gap-3 md:gap-5" style={{ height: 58 }}>
         {/* Logo */}
-        <Link href="/" style={{ fontWeight: 700, fontSize: 17, letterSpacing: "-0.02em", flexShrink: 0, textDecoration: "none" }}>
+        <Link href="/" className="ts-display" style={{ fontSize: "clamp(16px, 4.5vw, 19px)", flexShrink: 0, textDecoration: "none", whiteSpace: "nowrap" }}>
           <span style={{ color: "var(--c-text)" }}>Teranga</span>
           <span style={{ color: "var(--c-accent)" }}>Spot</span>
         </Link>
 
         {/* Nav links */}
-        <nav style={{ display: "flex", alignItems: "center", gap: 2 }} className="hidden md:flex">
+        <nav style={{ alignItems: "center", gap: 2 }} className="hidden md:flex">
           {NAV.map(({ href, label }) => {
             const active = pathname.startsWith(href);
             return (
-              <Link key={href} href={href} style={{ padding: "6px 14px", borderRadius: 999, fontSize: 13, fontWeight: active ? 600 : 500, textDecoration: "none", color: active ? "var(--c-accent)" : "var(--c-text-2)", background: active ? "rgba(176,114,66,0.12)" : "transparent", transition: "all 0.15s ease" }}>
+              <Link key={href} href={href} style={{ padding: "6px 14px", borderRadius: 999, fontSize: 13, fontWeight: active ? 600 : 500, textDecoration: "none", color: active ? "var(--c-accent)" : "var(--c-text-2)", background: active ? "color-mix(in srgb, var(--c-accent) 12%, transparent)" : "transparent", transition: "all 0.15s ease" }}>
                 {label}
               </Link>
             );
@@ -113,11 +105,11 @@ export default function TopNav() {
           <form
             onSubmit={submit}
             style={{
-              display: "flex", alignItems: "center", gap: 8,
+              alignItems: "center", gap: 8,
               padding: "8px 8px 8px 14px", borderRadius: 999,
               background: "var(--c-surface)",
               border: "1.5px solid var(--c-accent)",
-              minWidth: 260, boxShadow: "0 6px 20px rgba(176,114,66,0.18)",
+              minWidth: 260, boxShadow: "0 6px 20px color-mix(in srgb, var(--c-accent) 18%, transparent)",
             }}
             className="hidden sm:flex"
           >
@@ -142,10 +134,10 @@ export default function TopNav() {
         ) : (
           <button
             onClick={() => setSearching(true)}
-            style={pill}
+            style={{ ...pill, display: undefined }}
             className="hidden sm:flex"
-            onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.background = "rgba(0,0,0,0.10)")}
-            onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.background = "rgba(0,0,0,0.06)")}
+            onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.background = "var(--c-glass-strong)")}
+            onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.background = "var(--c-glass)")}
           >
             <Search size={13} /> Rechercher
           </button>
@@ -155,7 +147,7 @@ export default function TopNav() {
         <div style={{ position: "relative" }} className="hidden lg:block">
           <button
             onClick={() => setLocOpen((v) => !v)}
-            style={{ ...pill, background: locOpen ? "var(--c-accent-faint)" : "rgba(0,0,0,0.06)", borderColor: locOpen ? "var(--c-accent-subtle)" : "rgba(0,0,0,0.08)" }}
+            style={{ ...pill, background: locOpen ? "var(--c-accent-faint)" : "var(--c-glass)", borderColor: locOpen ? "var(--c-accent-subtle)" : "var(--c-glass-border)" }}
           >
             <MapPin size={12} style={{ color: "var(--c-accent)" }} />
             <span style={{ color: locOpen ? "var(--c-accent)" : "var(--c-text)", maxWidth: 120, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{location}</span>
@@ -211,6 +203,11 @@ export default function TopNav() {
               </div>
             </>
           )}
+        </div>
+
+        {/* Theme toggle - desktop/tablet only; mobile gets it in the bottom tab bar */}
+        <div className="hidden sm:block">
+          <ThemeToggle compact />
         </div>
 
         {/* Espace restaurateur */}

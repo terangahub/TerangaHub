@@ -1,7 +1,9 @@
 "use client";
 import { notFound } from "next/navigation";
 import { use, useState, useEffect } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
+import Image from "next/image";
 import {
   Phone, MessageCircle, Globe, MapPin, ChevronLeft, X,
   Check, BadgeCheck, ChevronRight, UtensilsCrossed,
@@ -9,6 +11,12 @@ import {
 import { getListingBySlug } from "@/lib/mock-data";
 import { getLiveStatusFr } from "@/lib/utils";
 import HoursTable from "@/components/listing/HoursTable";
+import MenuQrCode from "@/components/listing/MenuQrCode";
+
+const LocationMap = dynamic(() => import("@/components/listing/LocationMap"), {
+  ssr: false,
+  loading: () => <div className="skeleton" style={{ aspectRatio: "16/9", borderRadius: "var(--r-xl)" }} />,
+});
 
 const CAT_LABEL: Record<string, string> = { restaurants: "Restaurants" };
 
@@ -42,7 +50,9 @@ function GalleryModal({ photos, start, onClose }: { photos: { url: string; alt: 
     <div style={{ position: "fixed", inset: 0, zIndex: 100, background: "rgba(10,8,6,0.96)", display: "flex", alignItems: "center", justifyContent: "center" }} onClick={onClose}>
       <button onClick={onClose} style={{ position: "absolute", top: 20, right: 20, width: 42, height: 42, borderRadius: "50%", background: "rgba(255,255,255,0.12)", border: "none", color: "white", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}><X size={18} /></button>
       <button onClick={(e) => { e.stopPropagation(); setIdx((i) => (i - 1 + photos.length) % photos.length); }} style={{ position: "absolute", left: 16, width: 46, height: 46, borderRadius: "50%", background: "rgba(255,255,255,0.12)", border: "none", color: "white", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}><ChevronLeft size={22} /></button>
-      <img src={photos[idx]?.url} alt={photos[idx]?.alt} onClick={(e) => e.stopPropagation()} style={{ maxWidth: "92vw", maxHeight: "86vh", objectFit: "contain", borderRadius: 14 }} />
+      <div onClick={(e) => e.stopPropagation()} style={{ position: "relative", width: "min(92vw, 1100px)", height: "min(86vh, 800px)" }}>
+        <Image src={photos[idx]?.url} alt={photos[idx]?.alt} fill sizes="92vw" style={{ objectFit: "contain", borderRadius: 14 }} />
+      </div>
       <button onClick={(e) => { e.stopPropagation(); setIdx((i) => (i + 1) % photos.length); }} style={{ position: "absolute", right: 16, width: 46, height: 46, borderRadius: "50%", background: "rgba(255,255,255,0.12)", border: "none", color: "white", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}><ChevronLeft size={22} style={{ transform: "rotate(180deg)" }} /></button>
       <div style={{ position: "absolute", bottom: 24, color: "rgba(255,255,255,0.6)", fontSize: 13, fontWeight: 600 }}>{idx + 1} / {photos.length}</div>
     </div>
@@ -80,7 +90,7 @@ export default function DetailPage({ params }: { params: Promise<{ slug: string 
       {/* ══ TITLE ROW ══════════════════════════════════════════ */}
       <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 16, flexWrap: "wrap", marginBottom: 20 }}>
         <div>
-          <h1 style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 800, fontSize: "clamp(1.6rem,3.6vw,2.4rem)", color: "var(--c-text)", letterSpacing: "-0.03em", lineHeight: 1.1 }}>
+          <h1 className="ts-display" style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "clamp(1.75rem,3.8vw,2.6rem)", color: "var(--c-text)", lineHeight: 1.08 }}>
             {listing.name}
             <MapPin size={20} style={{ color: "var(--c-accent)", flexShrink: 0 }} />
           </h1>
@@ -104,7 +114,7 @@ export default function DetailPage({ params }: { params: Promise<{ slug: string 
             onClick={() => setGallery(heroIdx)}
             style={{ display: "block", width: "100%", border: "none", padding: 0, cursor: "pointer", borderRadius: 22, overflow: "hidden", position: "relative", aspectRatio: "4/3", background: "var(--c-tint)", boxShadow: "var(--s-md)" }}
           >
-            <img src={heroImg?.url} alt={listing.name} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
+            {heroImg?.url && <Image src={heroImg.url} alt={heroImg.alt || listing.name} fill sizes="(max-width: 900px) 100vw, 620px" style={{ objectFit: "cover" }} priority />}
           </button>
 
           {photos.length > 1 && (
@@ -122,7 +132,7 @@ export default function DetailPage({ params }: { params: Promise<{ slug: string 
                     opacity: i === heroIdx ? 1 : 0.7, transition: "all 0.15s ease",
                   }}
                 >
-                  <img src={p.url} alt={p.alt} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
+                  <Image src={p.url} alt={p.alt} fill sizes="74px" style={{ objectFit: "cover" }} />
                 </button>
               ))}
             </div>
@@ -138,9 +148,9 @@ export default function DetailPage({ params }: { params: Promise<{ slug: string 
           {/* Services & caractéristiques */}
           {features.length > 0 && (
             <div style={{ marginBottom: 20 }}>
-              <p style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.09em", color: "var(--c-text-4)", marginBottom: 10 }}>
-                Services & caractéristiques
-              </p>
+              <h2 style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.09em", color: "var(--c-text-4)", marginBottom: 10 }}>
+                Services &amp; caractéristiques
+              </h2>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 7 }}>
                 {features.map((f) => (
                   <span key={f} style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 12px", borderRadius: 999, background: "var(--c-tint)", border: "1px solid var(--c-line)", fontSize: 12.5, fontWeight: 600, color: "var(--c-text-2)" }}>
@@ -160,7 +170,7 @@ export default function DetailPage({ params }: { params: Promise<{ slug: string 
             <span style={{ fontSize: 13, color: "var(--c-text-3)" }}>· {status.text}</span>
           </div>
 
-          {/* Appeler le restaurant — vert */}
+          {/* Appeler le restaurant - vert */}
           {listing.contact.phone && (
             <a
               href={`tel:${listing.contact.phone}`}
@@ -169,7 +179,7 @@ export default function DetailPage({ params }: { params: Promise<{ slug: string 
                 width: "100%", padding: "13px 16px", borderRadius: 13,
                 fontSize: 14.5, fontWeight: 700, cursor: "pointer", textDecoration: "none",
                 background: "var(--c-green)", color: "white",
-                boxShadow: "0 5px 16px rgba(26,107,60,0.28)",
+                boxShadow: "0 5px 16px color-mix(in srgb, var(--c-green) 28%, transparent)",
                 marginBottom: 10, transition: "opacity 0.15s ease",
               }}
               onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.opacity = "0.9")}
@@ -179,7 +189,7 @@ export default function DetailPage({ params }: { params: Promise<{ slug: string 
             </a>
           )}
 
-          {/* Voir le menu complet — orange (accent) */}
+          {/* Voir le menu complet - orange (accent) */}
           {listing.menu?.length ? (
             <Link
               href={`/${listing.slug}/menu`}
@@ -188,8 +198,8 @@ export default function DetailPage({ params }: { params: Promise<{ slug: string 
                 width: "100%", padding: "13px 16px", borderRadius: 13,
                 fontSize: 14.5, fontWeight: 700, textDecoration: "none",
                 background: "var(--c-accent)", color: "white",
-                boxShadow: "0 5px 16px rgba(176,114,66,0.30)",
-                marginBottom: 16, transition: "opacity 0.15s ease",
+                boxShadow: "0 5px 16px color-mix(in srgb, var(--c-accent) 30%, transparent)",
+                marginBottom: 10, transition: "opacity 0.15s ease",
               }}
               onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.opacity = "0.9")}
               onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.opacity = "1")}
@@ -198,7 +208,10 @@ export default function DetailPage({ params }: { params: Promise<{ slug: string 
             </Link>
           ) : null}
 
-          {/* Social — icon only */}
+          {/* QR code - scanner pour voir le menu sur son téléphone */}
+          {listing.menu?.length ? <MenuQrCode slug={listing.slug} restaurantName={listing.name} /> : null}
+
+          {/* Social - icon only */}
           {(listing.social.instagram || listing.social.facebook || listing.social.snapchat || listing.social.tiktok || listing.contact.website || listing.contact.whatsapp) && (
             <div style={{ paddingTop: 16, borderTop: "1px solid var(--c-line)", display: "flex", flexWrap: "wrap", gap: 8 }}>
               {listing.social.instagram && <SocialIcon href={`https://instagram.com/${listing.social.instagram.replace("@","")}`} icon={<IgIcon s={17} />} label="Instagram" />}
@@ -213,16 +226,22 @@ export default function DetailPage({ params }: { params: Promise<{ slug: string 
       </div>
 
       {/* ══ HORAIRES ══════════════════════════════════════════ */}
-      <div className="anim-fade-up" style={{ background: "var(--c-surface)", borderRadius: 22, border: "1px solid var(--c-line)", boxShadow: "var(--s-sm)", padding: "clamp(1.25rem,3vw,2rem)" }}>
-        <p style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.09em", color: "var(--c-text-4)", marginBottom: 14 }}>Horaires</p>
+      <div className="anim-fade-up" style={{ background: "var(--c-surface)", borderRadius: 22, border: "1px solid var(--c-line)", boxShadow: "var(--s-sm)", padding: "clamp(1.25rem,3vw,2rem)", marginBottom: 20 }}>
+        <h2 style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.09em", color: "var(--c-text-4)", marginBottom: 14 }}>Horaires</h2>
         <div style={{ maxWidth: 480 }}><HoursTable hours={listing.hours} /></div>
+      </div>
+
+      {/* ══ LOCALISATION ══════════════════════════════════════ */}
+      <div className="anim-fade-up" style={{ background: "var(--c-surface)", borderRadius: 22, border: "1px solid var(--c-line)", boxShadow: "var(--s-sm)", padding: "clamp(1.25rem,3vw,2rem)" }}>
+        <h2 style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.09em", color: "var(--c-text-4)", marginBottom: 14 }}>Localisation</h2>
+        <LocationMap lat={listing.coordinates.lat} lng={listing.coordinates.lng} name={listing.name} address={listing.address} />
       </div>
 
       {/* ══ TRUST BADGE (compact, bottom) ══════════════════════ */}
       <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 18px", borderRadius: 16, background: "var(--c-accent-faint)", border: "1px solid var(--c-accent-subtle)", marginTop: 24 }}>
         <BadgeCheck size={20} style={{ color: "var(--c-accent)", flexShrink: 0 }} />
         <p style={{ fontSize: 12.5, color: "var(--c-text-3)", lineHeight: 1.5 }}>
-          <span style={{ fontWeight: 700, color: "var(--c-text-2)" }}>Approuvé par Teranga Spot</span> — visité et validé par notre équipe.
+          <span style={{ fontWeight: 700, color: "var(--c-text-2)" }}>Approuvé par Teranga Spot</span> - visité et validé par notre équipe.
         </p>
       </div>
     </div>
